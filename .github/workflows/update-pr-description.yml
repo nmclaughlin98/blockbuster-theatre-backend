@@ -1,28 +1,19 @@
-name: Update pull request description
+name: Update PR Description
 
 on:
-    pull_request_target:
-        types: [opened, reopened, synchronize]
-    workflow_run:
-        workflows: ['1. Build and Package 🔨']
-        types: [completed]
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+  workflow_run:
+    workflows: ['PR Checks']
+    types: [completed]
 
 permissions:
-    actions: read
-    contents: read
-    pull-requests: write
+  actions: read
+  contents: read
+  models: read
+  pull-requests: write
 
 jobs:
-    update-description:
-        runs-on: ubuntu-latest
-        steps:
-            - name: Check out trusted workflow revision
-              uses: actions/checkout@v7
-              with:
-                  ref: ${{ github.workflow_sha }}
-                  persist-credentials: false
-
-            - name: Update generated PR details
-              run: node .github/scripts/update-pr-body.cjs
-              env:
-                  GITHUB_TOKEN: ${{ github.token }}
+  update-description:
+    uses: nmclaughlin98/shared-gh-actions-workflows/.github/workflows/update-pr-description.yml@main
+    secrets: inherit
