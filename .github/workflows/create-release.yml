@@ -1,0 +1,16 @@
+name: Create Release on PR Merge to Main
+
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  draft-release:
+    if: github.event.pull_request.merged == true
+    uses: nmclaughlin98/shared-gh-actions-workflows/.github/workflows/create-release-on-merge.yml@main
+    with:
+      release-body: ${{ github.event.pull_request.body }}
