@@ -1,4 +1,4 @@
-name: Seed DynamoDB Data
+name: (Optional) Seed DynamoDB Data
 
 on:
     workflow_dispatch:

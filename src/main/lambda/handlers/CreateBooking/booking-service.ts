@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { DynamoDBDocumentClient, QueryCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 import { createDynamoDBClient } from '../Shared/dynamodb-client';
-import type { BookingRecord } from '../../lib/interfaces';
+import type { BookingRecord } from '../../../../lib/interfaces';
 import { PricingServiceError, resolvePricing, type ShowtimeSelection } from '../Shared/pricing-service';
 import { getMaxTickets } from '../Shared/max-tickets-service';
 import { createShowtimeId } from '../utils/showtime-ids';

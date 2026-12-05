@@ -1,9 +1,9 @@
 export interface MovieCollectionRecord {
     collectionId: string;
-    name: string;
+    collectionName: string;
     description: string;
     posterUrl: string;
-    backdropUrl: string;
+    heroImageUrl: string;
     movieIds: string[];
     isActive?: boolean;
     lastUpdated?: string;

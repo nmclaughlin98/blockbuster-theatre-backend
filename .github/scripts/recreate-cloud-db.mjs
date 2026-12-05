@@ -130,13 +130,13 @@ async function fetchTmdbList(listId, apiKey) {
 
     return {
         collectionId: String(firstPage.id ?? listId),
-        name: String(firstPage.name || `Collection ${listId}`),
+        collectionName: String(firstPage.name || `Collection ${listId}`),
         description: typeof firstPage.description === 'string' ? firstPage.description : '',
         posterUrl:
             typeof firstPage.poster_path === 'string' && firstPage.poster_path
                 ? `https://image.tmdb.org/t/p/w500${firstPage.poster_path}`
                 : '',
-        backdropUrl:
+        heroImageUrl:
             typeof firstPage.backdrop_path === 'string' && firstPage.backdrop_path
                 ? `https://image.tmdb.org/t/p/w1280${firstPage.backdrop_path}`
                 : '',
@@ -327,7 +327,7 @@ async function main() {
             const collection = await fetchTmdbList(listId, tmdbApiKey);
             collections.push(collection);
             console.log(
-                `  ✓ ${collection.name} (${collection.collectionId}) — ${collection.movieIds.length} movies`,
+                `  ✓ ${collection.collectionName} (${collection.collectionId}) — ${collection.movieIds.length} movies`,
             );
         }
     }

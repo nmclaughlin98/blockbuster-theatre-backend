@@ -6,7 +6,7 @@ import {
     type NativeAttributeValue,
 } from '@aws-sdk/lib-dynamodb';
 import { createDynamoDBClient } from '../Shared/dynamodb-client';
-import type { MovieRecord, MovieShowtimes, ScreenedShowtime } from '../../lib/interfaces';
+import type { MovieRecord, MovieShowtimes, ScreenedShowtime } from '../../../../lib/interfaces';
 import {
     activateGeneratedShowtime,
     createShowtimeId,

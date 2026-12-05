@@ -5,7 +5,7 @@ import type {
     MovieSummary,
     TmdbCrewMember,
     TmdbMovieResponse,
-} from '../../lib/interfaces';
+} from '../../../../lib/interfaces';
 import { generateShowtimes } from './showtime-schedule';
 import { TMDB_MOVIE_METADATA_OVERRIDES } from './movie-metadata-overrides';
 import {
@@ -45,7 +45,7 @@ export function originalTmdbImageUrl(url: string): string {
  * @param movie Stored movie record.
  * @returns Movie summary with a date-only release date.
  */
-export function projectMovieSummary(movie: MovieRecord): MovieSummary {
+export async function projectMovieSummary(movie: MovieRecord): Promise<MovieSummary> {
     const showtimes = generateShowtimes(movie.tmdbId, movie.releaseDate, movie.score);
     const lifecycleStatus = movieLifecycleStatus(movie, hasUpcomingTemplateScreenings(movie, showtimes));
 
@@ -79,6 +79,7 @@ export function projectMovieSummary(movie: MovieRecord): MovieSummary {
 /**
  * Projects a stored movie into the full movie-detail response shape.
  * @param movie Stored movie record.
+ * @param date Optional date to filter showtimes.
  * @returns Full movie detail, including the primary genre.
  */
 export async function projectMovieDetail(movie: MovieRecord, date?: string): Promise<MovieDetail> {
@@ -115,12 +116,13 @@ export async function projectMovieDetail(movie: MovieRecord, date?: string): Pro
 
 /**
  * Converts a TMDB movie response into the shape stored by the application.
- * @param raw Validated TMDB movie response.
+ * @param tmdbMovieResponse Validated TMDB movie response.
  * @param isComingSoon Whether the imported movie should be marked as upcoming.
+ * @param scheduling Scheduling information for the movie.
  * @returns Movie data ready to persist.
  */
 export function projectTmdb(
-    raw: TmdbMovieResponse,
+    tmdbMovieResponse: TmdbMovieResponse,
     isComingSoon?: boolean,
     scheduling: {
         startDate?: string;
@@ -128,13 +130,13 @@ export function projectTmdb(
         preSalesEligible?: boolean;
     } = {},
 ): MovieData {
-    const metadataOverride = TMDB_MOVIE_METADATA_OVERRIDES[raw.id];
-    const title = metadataOverride?.title || raw.title || 'Untitled';
-    const generatedSlug = slugify(metadataOverride?.slug || raw.title || '');
-    const slug = isValidSlug(generatedSlug) ? generatedSlug : String(raw.id);
-    const genres = raw.genres?.map((genre) => genre.name) ?? [];
-    const cast = raw.credits?.cast ?? [];
-    const crew = raw.credits?.crew ?? [];
+    const metadataOverride = TMDB_MOVIE_METADATA_OVERRIDES[tmdbMovieResponse.id];
+    const title = metadataOverride?.title || tmdbMovieResponse.title || 'Untitled';
+    const generatedSlug = slugify(metadataOverride?.slug || tmdbMovieResponse.title || '');
+    const slug = isValidSlug(generatedSlug) ? generatedSlug : String(tmdbMovieResponse.id);
+    const genres = tmdbMovieResponse.genres?.map((genre) => genre.name) ?? [];
+    const cast = tmdbMovieResponse.credits?.cast ?? [];
+    const crew = tmdbMovieResponse.credits?.crew ?? [];
     const starring = cast
         .slice(0, 10)
         .map((member) => member.name)
@@ -152,40 +154,50 @@ export function projectTmdb(
             .map((member) => member.name.trim())
             .join(', ') || 'Unknown';
 
-    const score = raw.vote_average ? Number(raw.vote_average.toFixed(1)) : 0;
-    const releaseDate = raw.release_date ? `${raw.release_date}T00:00:00.000Z` : '';
+    const score = tmdbMovieResponse.vote_average ? Number(tmdbMovieResponse.vote_average.toFixed(1)) : 0;
+    const releaseDate = tmdbMovieResponse.release_date
+        ? `${tmdbMovieResponse.release_date}T00:00:00.000Z`
+        : '';
+
     const today = todayInTheatre();
     const releaseDateOnly = releaseDate.slice(0, 10);
-    const trailerKey = raw.videos?.results?.find(
+    const trailerKey = tmdbMovieResponse.videos?.results?.find(
         (video) => video.site === 'YouTube' && video.type === 'Trailer' && video.key,
     )?.key;
 
-    const ukRelease = raw.release_dates?.results?.find((release) => release.iso_3166_1 === 'GB');
+    const ukRelease = tmdbMovieResponse.release_dates?.results?.find(
+        (release) => release.iso_3166_1 === 'GB',
+    );
+
     const rating = ukRelease?.release_dates?.[0]?.certification || 'PG';
 
     return {
         slug,
         sortTitle: metadataOverride?.sortTitle || title,
-        movieId: raw.id,
+        movieId: tmdbMovieResponse.id,
         title,
         genres,
         mainGenre: genres[0] ?? 'Uncategorized',
         rating,
         score,
-        runtime: raw.runtime || 0,
+        runtime: tmdbMovieResponse.runtime || 0,
         releaseDate,
         startDate: scheduling.startDate ?? (releaseDateOnly > today ? releaseDateOnly : today),
         ...(scheduling.runEndDate && { runEndDate: scheduling.runEndDate }),
         preSalesEligible: scheduling.preSalesEligible ?? false,
         visible: true,
         isCarousel: false,
-        isComingSoon: isComingSoon ?? checkIsComingSoon(raw.release_date || ''),
+        isComingSoon: isComingSoon ?? checkIsComingSoon(tmdbMovieResponse.release_date || ''),
         starring,
         director,
-        synopsis: raw.overview || '',
-        tagline: raw.tagline || '',
-        still: raw.backdrop_path ? `https://image.tmdb.org/t/p/original${raw.backdrop_path}` : '',
+        synopsis: tmdbMovieResponse.overview || '',
+        tagline: tmdbMovieResponse.tagline || '',
+        still: tmdbMovieResponse.backdrop_path
+            ? `https://image.tmdb.org/t/p/original${tmdbMovieResponse.backdrop_path}`
+            : '',
         trailer: trailerKey ? `https://www.youtube-nocookie.com/embed/${trailerKey}?rel=0` : '',
-        poster: raw.poster_path ? `https://image.tmdb.org/t/p/original${raw.poster_path}` : '',
+        poster: tmdbMovieResponse.poster_path
+            ? `https://image.tmdb.org/t/p/original${tmdbMovieResponse.poster_path}`
+            : '',
     };
 }

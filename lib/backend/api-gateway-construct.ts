@@ -21,7 +21,7 @@ export class ApiGatewayConstruct extends Construct {
                 allowOrigins: !isDev
                     ? [
                           'https://blockbuster-theatre.nml-applications.com',
-                          'https://*',
+                          'http://192.168.86.23:5173',
                           'http://localhost:3000',
                           'http://localhost:4173',
                           'http://localhost:5173',

@@ -85,12 +85,12 @@ The website's S3-hosted `config.json` is also the runtime source of truth for ti
 
 ```json
 {
-  "features": {
-    "allowLinkBookings": false
-  },
-  "limits": {
-    "maxTickets": 10
-  }
+    "features": {
+        "allowLinkBookings": false
+    },
+    "limits": {
+        "maxTickets": 10
+    }
 }
 ```
 

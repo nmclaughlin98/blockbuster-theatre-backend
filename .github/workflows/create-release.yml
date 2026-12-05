@@ -1,18 +1,18 @@
 name: Create Release on PR Merge to Main
 
 on:
-  pull_request:
-    branches: [main]
-    types: [closed]
+    pull_request:
+        branches: [main]
+        types: [closed]
 
 permissions:
-  contents: write
+    contents: write
 
 jobs:
-  draft-release:
-    if: github.event.pull_request.merged == true
-    runs-on: ubuntu-latest
-    steps:
-      - uses: nmclaughlin98/shared-gh-actions-workflows/actions/create-release-on-merge-to-main@create-release-on-merge-to-main/v1
-        with:
-          release-body: ${{ github.event.pull_request.body }}
+    draft-release:
+        if: github.event.pull_request.merged == true
+        runs-on: ubuntu-latest
+        steps:
+            - uses: nmclaughlin98/shared-gh-actions-workflows/actions/create-release-on-merge-to-main@create-release-on-merge-to-main/v1
+              with:
+                  release-body: ${{ github.event.pull_request.body }}

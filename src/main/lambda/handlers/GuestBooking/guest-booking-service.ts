@@ -217,11 +217,11 @@ export async function createGuestBooking(value: unknown, userId?: string): Promi
     const bookingOwnership =
         userId === undefined
             ? {
-                kind: 'guest' as const,
-                conversionToken: `cnv_tok_${randomBytes(32).toString('base64url')}`,
-                expiresAt: now + CONVERSION_TOKEN_TTL_SECONDS,
-                conversionTokenTableName: requiredEnvironmentVariable('GUEST_CONVERSION_TOKENS_TABLE_NAME'),
-            }
+                  kind: 'guest' as const,
+                  conversionToken: `cnv_tok_${randomBytes(32).toString('base64url')}`,
+                  expiresAt: now + CONVERSION_TOKEN_TTL_SECONDS,
+                  conversionTokenTableName: requiredEnvironmentVariable('GUEST_CONVERSION_TOKENS_TABLE_NAME'),
+              }
             : { kind: 'account' as const, userId };
 
     const bookedAt = new Date().toISOString();
@@ -291,20 +291,20 @@ export async function createGuestBooking(value: unknown, userId?: string): Promi
             },
             ...(bookingOwnership.kind === 'guest'
                 ? [
-                    {
-                        Put: {
-                            TableName: bookingOwnership.conversionTokenTableName,
-                            Item: {
-                                tokenHash: tokenHash(bookingOwnership.conversionToken),
-                                bookingId,
-                                showtimeId: request.showtimeId,
-                                customerEmail: request.email,
-                                expiresAt: bookingOwnership.expiresAt,
-                            },
-                            ConditionExpression: 'attribute_not_exists(tokenHash)',
-                        },
-                    },
-                ]
+                      {
+                          Put: {
+                              TableName: bookingOwnership.conversionTokenTableName,
+                              Item: {
+                                  tokenHash: tokenHash(bookingOwnership.conversionToken),
+                                  bookingId,
+                                  showtimeId: request.showtimeId,
+                                  customerEmail: request.email,
+                                  expiresAt: bookingOwnership.expiresAt,
+                              },
+                              ConditionExpression: 'attribute_not_exists(tokenHash)',
+                          },
+                      },
+                  ]
                 : []),
             {
                 Put: {
@@ -470,13 +470,13 @@ export async function listGuestBookedSeats(
                             : '#seatId, #recordType, #userId, #seats',
                     ...(userId !== undefined &&
                         keyName === 'showtimeId' && {
-                        ExpressionAttributeNames: {
-                            '#seatId': 'seatId',
-                            '#recordType': 'recordType',
-                            '#userId': 'userId',
-                            '#seats': 'seats',
-                        },
-                    }),
+                            ExpressionAttributeNames: {
+                                '#seatId': 'seatId',
+                                '#recordType': 'recordType',
+                                '#userId': 'userId',
+                                '#seats': 'seats',
+                            },
+                        }),
                     ConsistentRead: true,
                     ExclusiveStartKey: exclusiveStartKey,
                 }),

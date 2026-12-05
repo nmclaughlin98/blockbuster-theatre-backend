@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { DynamoDBDocumentClient, PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
-import type { OfferRecord, PricingTier } from '../src/main/lambda/lib/interfaces';
+import type { OfferRecord, PricingTier } from '../src/lib/interfaces';
 import { createDynamoDBClient } from '../src/main/lambda/handlers/Shared/dynamodb-client';
 import { isOfferRecord } from '../src/main/lambda/handlers/Shared/pricing-service';
 import { isMovieRecord } from '../src/main/lambda/handlers/utils/movie-validation';

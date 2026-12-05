@@ -1,4 +1,4 @@
-name: Sync Prod Data to Dev
+name: (Optional) Sync Prod Data to Dev
 
 on:
     workflow_dispatch:

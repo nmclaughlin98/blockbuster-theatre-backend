@@ -1,11 +1,11 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { DynamoDBDocumentClient, GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { createDynamoDBClient } from '../Shared/dynamodb-client';
-import type { MovieCollectionRecord, MovieRecord } from '../../lib/interfaces';
+import type { MovieCollectionRecord, MovieRecord } from '../../../../lib/interfaces';
 import { json, log, mapWithConcurrency } from '../utils/common';
 import { projectMovieSummary } from '../utils/movie-projection';
 import { isMovieRecord } from '../utils/movie-validation';
-import { isMovieCollectionRecord } from '../utils/collection-validation';
+import { normalizeMovieCollectionRecord } from '../utils/collection-validation';
 import { ShowtimeIdError } from '../utils/showtime-ids';
 
 const docClient = DynamoDBDocumentClient.from(createDynamoDBClient());
@@ -41,10 +41,10 @@ async function getMovie(tmdbId: string): Promise<MovieRecord | undefined> {
 function collectionResponse(record: MovieCollectionRecord) {
     return {
         collectionId: record.collectionId,
-        name: record.name,
+        collectionName: record.collectionName,
         description: record.description,
         posterUrl: record.posterUrl,
-        backdropUrl: record.backdropUrl,
+        heroImageUrl: record.heroImageUrl,
         movieIds: record.movieIds,
         isActive: record.isActive ?? true,
         ...(record.lastUpdated && { lastUpdated: record.lastUpdated }),
@@ -78,16 +78,17 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
             }),
         );
 
-        if (!result.Item || !isMovieCollectionRecord(result.Item)) {
+        const collection = normalizeMovieCollectionRecord(result.Item);
+
+        if (!collection) {
             return json(404, { message: 'TMDB list collection not found.' });
         }
 
-        const collection = result.Item;
         const movies = await mapWithConcurrency(collection.movieIds, 5, getMovie);
         const movieSummaries = await mapWithConcurrency(
             movies.filter((movie): movie is MovieRecord => movie !== undefined),
             5,
-            (movie) => projectMovieSummary(movie, event.queryStringParameters?.date),
+            (movie) => projectMovieSummary(movie),
         );
 
         return json(200, {

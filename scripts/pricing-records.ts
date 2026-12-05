@@ -1,4 +1,4 @@
-import type { PricingRecord } from '../src/main/lambda/lib/interfaces';
+import type { PricingRecord } from '../src/lib/interfaces';
 
 export const pricingRecords: PricingRecord[] = [
     {

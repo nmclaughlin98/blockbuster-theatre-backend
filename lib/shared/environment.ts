@@ -30,4 +30,3 @@ export function resourceName(baseName: string, envName: EnvironmentName): string
         prefixIndex + projectPrefix.length,
     )}`;
 }
-

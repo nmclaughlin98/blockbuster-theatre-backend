@@ -20,7 +20,7 @@ import type {
     PricingRecord,
     PricingTier,
     ScreenedShowtime,
-} from '../../lib/interfaces';
+} from '../../../../lib/interfaces';
 import { isMovieRecord, isMovieShowtimes } from '../utils/movie-validation';
 import { getMaxTickets } from './max-tickets-service';
 
