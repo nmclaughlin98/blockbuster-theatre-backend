@@ -1,10 +1,16 @@
-## [v2.1.3] - 2026-12-02
+# v2.1.3 - 02-12-2026
 
-## Date
+## What's Changed
+* Chore/pr description by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/55
 
-<!-- pr-date:start -->
-02/12/2026
-<!-- pr-date:end -->
+## Summary
+<!-- pr-summary:start -->
+- Refactor PR description update workflow
+- Delete .github/workflows/draft-release-on-merge.yml
+- Add GitHub Actions workflow for release on PR merge
+- Bump version from 2.1.2 to 2.1.3
+- chore: sync lockfile version
+<!-- pr-summary:end -->
 
 ## Commits
 
@@ -16,55 +22,29 @@
 - `5fedd95` chore: sync lockfile version
 <!-- pr-commits:end -->
 
-## Summary
-<!-- pr-summary:start -->
-- Refactor PR description update workflow
-- Delete .github/workflows/draft-release-on-merge.yml
-- Add GitHub Actions workflow for release on PR merge
-- Bump version from 2.1.2 to 2.1.3
-- chore: sync lockfile version
-<!-- pr-summary:end -->
-
-
 ## Testing
 <!-- pr-testing:start -->
-- `npm test` ÔÇö not run in the build workflow
-- `npm run build` ÔÇö passed
-- `npx cdk synth -c env=dev --output cdk-out/dev` ÔÇö passed
-- `npx cdk synth -c env=prod --output cdk-out/prod` ÔÇö passed
+- `npm test` — not run in the build workflow
+- `npm run build` — passed
+- `npx cdk synth -c env=dev --output cdk-out/dev` — passed
+- `npx cdk synth -c env=prod --output cdk-out/prod` — passed
 <!-- pr-testing:end -->
-
-## API, data, or infrastructure impact
-
-- [ ] No API, data, or infrastructure impact
-- [ ] API contract changed (describe below)
-- [ ] Data/schema or migration impact (describe below)
-- [ ] AWS infrastructure or deployment impact (describe below)
-
-Details:
-
-## Checklist
-
-- [ ] Documentation updated where needed
-- [ ] No secrets or local-only data added
-- [ ] Changes are ready for review
-
-
-## What's Changed
-* Chore/pr description by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/55
-
 
 **Full Changelog**: https://github.com/nmclaughlin98/blockbuster-theatre-backend/compare/v2.1.2...v2.1.3
 
 ---
 
-## [v2.1.2] - 2026-11-26
+# v2.1.2 - 26-11-2026
 
-## Date
+## What's Changed
+* Feature/changing max seats default by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/54
 
-<!-- pr-date:start -->
-26/11/2026
-<!-- pr-date:end -->
+## Summary
+<!-- pr-summary:start -->
+- CHORE: Removed draft flag from release action
+- CHORE: Bumped version to 2.1.2
+- Merge branch 'main' into feature/changing-max-seats-default
+<!-- pr-summary:end -->
 
 ## Commits
 
@@ -74,53 +54,30 @@ Details:
 - `2f55b2b` Merge branch 'main' into feature/changing-max-seats-default
 <!-- pr-commits:end -->
 
-## Summary
-<!-- pr-summary:start -->
-- CHORE: Removed draft flag from release action
-- CHORE: Bumped version to 2.1.2
-- Merge branch 'main' into feature/changing-max-seats-default
-<!-- pr-summary:end -->
-
-
 ## Testing
 <!-- pr-testing:start -->
-- `npm test` ÔÇö not run in the build workflow
-- `npm run build` ÔÇö passed
-- `npx cdk synth -c env=dev --output cdk-out/dev` ÔÇö passed
-- `npx cdk synth -c env=prod --output cdk-out/prod` ÔÇö passed
+- `npm test` — not run in the build workflow
+- `npm run build` — passed
+- `npx cdk synth -c env=dev --output cdk-out/dev` — passed
+- `npx cdk synth -c env=prod --output cdk-out/prod` — passed
 <!-- pr-testing:end -->
-
-## API, data, or infrastructure impact
-
-- [ ] No API, data, or infrastructure impact
-- [ ] API contract changed (describe below)
-- [ ] Data/schema or migration impact (describe below)
-- [ ] AWS infrastructure or deployment impact (describe below)
-
-Details:
-
-## Checklist
-
-- [ ] Documentation updated where needed
-- [ ] No secrets or local-only data added
-- [ ] Changes are ready for review
-
-
-## What's Changed
-* Feature/changing max seats default by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/54
-
 
 **Full Changelog**: https://github.com/nmclaughlin98/blockbuster-theatre-backend/compare/v2.1.1...v2.1.2
 
 ---
 
-## [v2.1.1] - 2026-11-26
+# v2.1.1 - 26-11-2026
 
-## Date
+## What's Changed
+* FEAT: Added version bump check and draft release workflow by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/52
+* REFACTOR: Removed max seats limit from booking by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/53
 
-<!-- pr-date:start -->
-26/11/2026
-<!-- pr-date:end -->
+## Summary
+<!-- pr-summary:start -->
+- REFACTOR: Removed max seats limit from booking
+- CHORE: Bumped version to 2.1.1
+- CI: Update checkout action version in workflows
+<!-- pr-summary:end -->
 
 ## Commits
 
@@ -130,87 +87,19 @@ Details:
 - `a475fd2` CI: Update checkout action version in workflows
 <!-- pr-commits:end -->
 
-## Summary
-<!-- pr-summary:start -->
-- REFACTOR: Removed max seats limit from booking
-- CHORE: Bumped version to 2.1.1
-- CI: Update checkout action version in workflows
-<!-- pr-summary:end -->
-
-
 ## Testing
 <!-- pr-testing:start -->
-- `npm test` ÔÇö not run in the build workflow
-- `npm run build` ÔÇö passed
-- `npx cdk synth -c env=dev --output cdk-out/dev` ÔÇö passed
-- `npx cdk synth -c env=prod --output cdk-out/prod` ÔÇö passed
+- `npm test` — not run in the build workflow
+- `npm run build` — passed
+- `npx cdk synth -c env=dev --output cdk-out/dev` — passed
+- `npx cdk synth -c env=prod --output cdk-out/prod` — passed
 <!-- pr-testing:end -->
-
-## API, data, or infrastructure impact
-
-- [ ] No API, data, or infrastructure impact
-- [ ] API contract changed (describe below)
-- [ ] Data/schema or migration impact (describe below)
-- [ ] AWS infrastructure or deployment impact (describe below)
-
-Details:
-
-## Checklist
-
-- [ ] Documentation updated where needed
-- [ ] No secrets or local-only data added
-- [ ] Changes are ready for review
-
-
-## What's Changed
-* FEAT: Added version bump check and draft release workflow by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/52
-* REFACTOR: Removed max seats limit from booking by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/53
-
 
 **Full Changelog**: https://github.com/nmclaughlin98/blockbuster-theatre-backend/compare/v2.1.0...v2.1.1
 
 ---
 
-## [v2.1.0] - 2026-11-26
-
-## Date
-
-<!-- pr-date:start -->
-26/11/2026
-<!-- pr-date:end -->
-
-## Commits
-
-<!-- pr-commits:start -->
-- `9b62628` FEAT: Added version bump check and draft release workflow
-<!-- pr-commits:end -->
-
-## Summary
-<!-- pr-summary:start -->
-- FEAT: Added version bump check and draft release workflow
-<!-- pr-summary:end -->
-
-
-## Testing
-<!-- pr-testing:start -->
-CI results will be updated when the build workflow completes.
-<!-- pr-testing:end -->
-
-## API, data, or infrastructure impact
-
-- [ ] No API, data, or infrastructure impact
-- [ ] API contract changed (describe below)
-- [ ] Data/schema or migration impact (describe below)
-- [ ] AWS infrastructure or deployment impact (describe below)
-
-Details:
-
-## Checklist
-
-- [ ] Documentation updated where needed
-- [ ] No secrets or local-only data added
-- [ ] Changes are ready for review
-
+# v2.1.0 - 26-11-2026
 
 ## What's Changed
 * Fix deploy failure: stop creating Lambda log groups that already exist by @nmclaughlin98 with @Copilot in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/16
@@ -233,16 +122,31 @@ Details:
 * CHORE: Update pull request template structure by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/45
 * FIX: Corrected stack name in deploy script by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/46
 * Feature/fix auth deploy by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/47
-* Generate and API references- #48Ôüá by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/49
+* Generate and API references- #48⚠️ by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/49
 * FEAT: Implemented runtime configuration for max tickets by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/50
 * CHORE: Bumped version and updated dependencies by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/51
 
+## Summary
+<!-- pr-summary:start -->
+- FEAT: Added version bump check and draft release workflow
+<!-- pr-summary:end -->
+
+## Commits
+
+<!-- pr-commits:start -->
+- `9b62628` FEAT: Added version bump check and draft release workflow
+<!-- pr-commits:end -->
+
+## Testing
+<!-- pr-testing:start -->
+CI results will be updated when the build workflow completes.
+<!-- pr-testing:end -->
 
 **Full Changelog**: https://github.com/nmclaughlin98/blockbuster-theatre-backend/compare/v2.0.2...v2.1.0
 
 ---
 
-## [v2.0.2] - 2026-11-07
+# v2.0.2 - 07-11-2026
 
 ## What's Changed
 * Adding dynamic showtimes by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/9
@@ -258,7 +162,7 @@ Details:
 
 ---
 
-## [v2.0.0] - 2026-10-20
+# v2.0.0 - 20-10-2026
 
 ## What's Changed
 * Adding overrides for star wars movie titles by @nmclaughlin98 in https://github.com/nmclaughlin98/blockbuster-theatre-backend/pull/7
@@ -269,11 +173,10 @@ Details:
 
 ---
 
-## [1.0.0] - 2026-10-14
+# v1.0.0 - 14-10-2026
 
 ### Blockbuster Theatre Backend 1.0.0
 
 The first stable release of the Blockbuster Theatre backend. It provides an AWS CDK-managed API for importing movie data from TMDB, browsing movies with paginated results, and retrieving individual movie details. Movie records are stored in DynamoDB, and authenticated imports are protected with Amazon Cognito JWT authorization. The stack includes API Gateway and AWS Lambda, with configurable import batching, concurrency, timeouts, and retries.
 
 ---
-
