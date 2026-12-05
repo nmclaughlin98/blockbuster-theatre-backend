@@ -78,12 +78,14 @@ describe('ApiGatewayConstruct', () => {
     it('should create API routes', () => {
         const template = Template.fromStack(stack);
         template.resourceCountIs('AWS::ApiGatewayV2::Route', 32);
+
         for (const path of ['/api-docs', '/api-docs/openapi.json']) {
             template.hasResourceProperties('AWS::ApiGatewayV2::Route', {
                 RouteKey: `GET ${path}`,
                 AuthorizationType: 'NONE',
             });
         }
+
         template.hasResourceProperties('AWS::ApiGatewayV2::Route', {
             RouteKey: 'GET /api/v1/bookings/guest',
             AuthorizationType: 'NONE',

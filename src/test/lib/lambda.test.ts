@@ -6,10 +6,7 @@ import { Match, Template } from 'aws-cdk-lib/assertions';
 import { execFileSync } from 'child_process';
 import * as path from 'path';
 import { LambdaConstruct } from '../../../lib/backend';
-import {
-    movieImportLambdaConfig as cfg,
-    movieUpdateMaxBatch,
-} from '../../../lib/shared/lambda-config';
+import { movieImportLambdaConfig as cfg, movieUpdateMaxBatch } from '../../../lib/shared/lambda-config';
 
 process.env.TMDB_API_KEY = 'test-token';
 process.env.CONFIG_BUCKET_NAME = 'runtime-config-test';

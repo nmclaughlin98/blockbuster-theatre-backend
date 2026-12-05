@@ -155,14 +155,20 @@ export function projectTmdb(
             .join(', ') || 'Unknown';
 
     const score = tmdbMovieResponse.vote_average ? Number(tmdbMovieResponse.vote_average.toFixed(1)) : 0;
-    const releaseDate = tmdbMovieResponse.release_date ? `${tmdbMovieResponse.release_date}T00:00:00.000Z` : '';
+    const releaseDate = tmdbMovieResponse.release_date
+        ? `${tmdbMovieResponse.release_date}T00:00:00.000Z`
+        : '';
+
     const today = todayInTheatre();
     const releaseDateOnly = releaseDate.slice(0, 10);
     const trailerKey = tmdbMovieResponse.videos?.results?.find(
         (video) => video.site === 'YouTube' && video.type === 'Trailer' && video.key,
     )?.key;
 
-    const ukRelease = tmdbMovieResponse.release_dates?.results?.find((release) => release.iso_3166_1 === 'GB');
+    const ukRelease = tmdbMovieResponse.release_dates?.results?.find(
+        (release) => release.iso_3166_1 === 'GB',
+    );
+
     const rating = ukRelease?.release_dates?.[0]?.certification || 'PG';
 
     return {
@@ -186,8 +192,12 @@ export function projectTmdb(
         director,
         synopsis: tmdbMovieResponse.overview || '',
         tagline: tmdbMovieResponse.tagline || '',
-        still: tmdbMovieResponse.backdrop_path ? `https://image.tmdb.org/t/p/original${tmdbMovieResponse.backdrop_path}` : '',
+        still: tmdbMovieResponse.backdrop_path
+            ? `https://image.tmdb.org/t/p/original${tmdbMovieResponse.backdrop_path}`
+            : '',
         trailer: trailerKey ? `https://www.youtube-nocookie.com/embed/${trailerKey}?rel=0` : '',
-        poster: tmdbMovieResponse.poster_path ? `https://image.tmdb.org/t/p/original${tmdbMovieResponse.poster_path}` : '',
+        poster: tmdbMovieResponse.poster_path
+            ? `https://image.tmdb.org/t/p/original${tmdbMovieResponse.poster_path}`
+            : '',
     };
 }

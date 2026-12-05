@@ -13,10 +13,7 @@ import {
     movieImportLambdaConfig,
     movieUpdateMaxBatch,
 } from '../shared/lambda-config';
-import {
-    resourceName,
-    type LambdaConstructProps,
-} from '../shared';
+import { resourceName, type LambdaConstructProps } from '../shared';
 
 function createNodejsFunction(
     scope: Construct,
@@ -310,10 +307,7 @@ export class LambdaConstruct extends Construct {
         });
 
         props.bookingEmailIdentity.grantSendEmail(this.sendBookingConfirmationFunction);
-        configBucket.grantRead(
-            this.sendBookingConfirmationFunction,
-            runtimeConfigEnvironment.CONFIG_KEY,
-        );
+        configBucket.grantRead(this.sendBookingConfirmationFunction, runtimeConfigEnvironment.CONFIG_KEY);
 
         this.upsertBookingOffersFunction = createNodejsFunction(this, 'UpsertBookingOffersHandler', {
             functionName: formatLambdaFunctionName('blockbuster-theatre-upsert-booking-offers-handler'),

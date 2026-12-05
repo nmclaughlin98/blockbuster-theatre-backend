@@ -1,20 +1,20 @@
 name: Update PR Description
 
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize]
-  workflow_run:
-    workflows: ['PR Checks']
-    types: [completed]
+    pull_request_target:
+        types: [opened, reopened, synchronize]
+    workflow_run:
+        workflows: ['PR Checks']
+        types: [completed]
 
 permissions:
-  actions: read
-  contents: read
-  models: read
-  pull-requests: write
+    actions: read
+    contents: read
+    models: read
+    pull-requests: write
 
 jobs:
-  update-description:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: nmclaughlin98/shared-gh-actions-workflows/actions/update-pr-description@update-pr-description/v1
+    update-description:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: nmclaughlin98/shared-gh-actions-workflows/actions/update-pr-description@update-pr-description/v1

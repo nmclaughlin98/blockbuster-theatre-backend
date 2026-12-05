@@ -599,9 +599,7 @@ test('returns existing history without linking when the flag is disabled', async
 });
 
 test('reads the flag again on the next eligible history request', async () => {
-    runtimeConfigMock
-        .mockResolvedValueOnce(runtimeConfig(false))
-        .mockResolvedValueOnce(runtimeConfig(true));
+    runtimeConfigMock.mockResolvedValueOnce(runtimeConfig(false)).mockResolvedValueOnce(runtimeConfig(true));
 
     ddb.on(QueryCommand, { IndexName: 'UserBookings' }).resolves({ Items: [] });
     ddb.on(QueryCommand, { TableName: 'current', KeyConditionExpression: futureKey }).resolves({

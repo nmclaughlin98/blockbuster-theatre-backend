@@ -1,23 +1,23 @@
 name: PR Check for Version Bump
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
+    pull_request:
+        branches: [main]
+        types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
-  contents: read
+    contents: read
 
 jobs:
-  verify-version:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Skip notice for draft PR
-        if: ${{ github.event.pull_request.draft }}
-        run: |
-          echo "⏭️ Skipping version bump check because this PR is still a draft."
-          echo "⏭️ **Skipped:** Version bump check is only enforced when the PR is marked as **Ready for review** to run." >> "$GITHUB_STEP_SUMMARY"
+    verify-version:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Skip notice for draft PR
+              if: ${{ github.event.pull_request.draft }}
+              run: |
+                  echo "⏭️ Skipping version bump check because this PR is still a draft."
+                  echo "⏭️ **Skipped:** Version bump check is only enforced when the PR is marked as **Ready for review** to run." >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Check version bump
-        if: ${{ !github.event.pull_request.draft }}
-        uses: nmclaughlin98/shared-gh-actions-workflows/actions/check-version-bump@check-version-bump/v1
+            - name: Check version bump
+              if: ${{ !github.event.pull_request.draft }}
+              uses: nmclaughlin98/shared-gh-actions-workflows/actions/check-version-bump@check-version-bump/v1

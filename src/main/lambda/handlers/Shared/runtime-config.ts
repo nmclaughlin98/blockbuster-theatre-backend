@@ -18,12 +18,14 @@ const DEFAULT_RUNTIME_CONFIG: RuntimeConfig = {
 const CACHE_TTL_MS = 45_000;
 const s3Client = new S3Client({ region: process.env.AWS_REGION ?? 'eu-west-2' });
 
-let cached: {
-    bucket: string;
-    key: string;
-    expiresAt: number;
-    config: RuntimeConfig;
-} | undefined;
+let cached:
+    | {
+          bucket: string;
+          key: string;
+          expiresAt: number;
+          config: RuntimeConfig;
+      }
+    | undefined;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -60,14 +62,13 @@ function parseRuntimeConfig(value: unknown): RuntimeConfig {
 
     return {
         features: {
-            allowLinkBookings: typeof allowLinkBookings === 'boolean'
-                ? allowLinkBookings
-                : DEFAULT_RUNTIME_CONFIG.features.allowLinkBookings,
+            allowLinkBookings:
+                typeof allowLinkBookings === 'boolean'
+                    ? allowLinkBookings
+                    : DEFAULT_RUNTIME_CONFIG.features.allowLinkBookings,
         },
         limits: {
-            maxTickets: isValidMaxTickets(maxTickets)
-                ? maxTickets
-                : DEFAULT_RUNTIME_CONFIG.limits.maxTickets,
+            maxTickets: isValidMaxTickets(maxTickets) ? maxTickets : DEFAULT_RUNTIME_CONFIG.limits.maxTickets,
         },
     };
 }
