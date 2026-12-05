@@ -106,10 +106,10 @@ describe('TMDB list-backed movie collections', () => {
             if (url.searchParams.get('page') === '1') {
                 return tmdbResponse({
                     id: 8706524,
-                    name: 'Marvel Cinematic Universe',
+                    collectionName: 'Marvel Cinematic Universe',
                     description: 'An interconnected film series.',
                     poster_path: null,
-                    backdrop_path: null,
+                    hero_image_path: null,
                     page: 1,
                     total_pages: 2,
                     items: [
@@ -121,10 +121,10 @@ describe('TMDB list-backed movie collections', () => {
 
             return tmdbResponse({
                 id: 8706524,
-                name: 'Marvel Cinematic Universe',
+                collectionName: 'Marvel Cinematic Universe',
                 description: 'An interconnected film series.',
                 poster_path: null,
-                backdrop_path: null,
+                hero_image_path: null,
                 page: 2,
                 total_pages: 2,
                 items: [
@@ -148,7 +148,7 @@ describe('TMDB list-backed movie collections', () => {
                 {
                     collectionId: '8706524',
                     success: true,
-                    name: 'Marvel Cinematic Universe',
+                    collectionName: 'Marvel Cinematic Universe',
                     movieCount: 3,
                 },
             ],
@@ -163,10 +163,10 @@ describe('TMDB list-backed movie collections', () => {
             TableName: 'test-collections',
             Key: { collectionId: '8706524' },
             ExpressionAttributeValues: {
-                ':name': 'Marvel Cinematic Universe',
+                ':collectionName': 'Marvel Cinematic Universe',
                 ':description': 'An interconnected film series.',
                 ':posterUrl': '',
-                ':backdropUrl': '',
+                ':heroImageUrl': '',
                 ':movieIds': ['1726', '1724', '999'],
                 ':isActive': true,
             },
@@ -235,7 +235,7 @@ describe('TMDB list-backed movie collections', () => {
 
             return tmdbResponse({
                 id: 8706524,
-                name: 'Marvel Cinematic Universe',
+                collectionName: 'Marvel Cinematic Universe',
                 description: 'An interconnected film series.',
                 page: 1,
                 total_pages: 1,
@@ -294,10 +294,10 @@ describe('TMDB list-backed movie collections', () => {
         fetchMock.mockResolvedValue(
             tmdbResponse({
                 id: 8706524,
-                name: 'Marvel Cinematic Universe',
+                collectionName: 'Marvel Cinematic Universe',
                 description: 'Description.',
                 poster_path: '/poster.jpg',
-                backdrop_path: '/backdrop.jpg',
+                hero_image_path: '/backdrop.jpg',
                 page: 1,
                 total_pages: 1,
                 items: [{ id: 1726, media_type: 'movie' }],
@@ -309,7 +309,7 @@ describe('TMDB list-backed movie collections', () => {
         expect(ddbMock.commandCalls(UpdateCommand)[0].args[0].input).toMatchObject({
             ExpressionAttributeValues: {
                 ':posterUrl': 'https://image.tmdb.org/t/p/w500/poster.jpg',
-                ':backdropUrl': 'https://image.tmdb.org/t/p/w1280/backdrop.jpg',
+                ':heroImageUrl': 'https://image.tmdb.org/t/p/w1280/backdrop.jpg',
                 ':isActive': true,
             },
         });
@@ -319,10 +319,10 @@ describe('TMDB list-backed movie collections', () => {
         ddbMock.on(GetCommand).resolves({
             Item: {
                 collectionId: '8706524',
-                name: 'Marvel Cinematic Universe',
+                collectionName: 'Marvel Cinematic Universe',
                 description: 'An interconnected film series.',
                 posterUrl: '',
-                backdropUrl: '',
+                heroImageUrl: '',
                 movieIds: ['1726', '999'],
                 isActive: false,
             },
@@ -344,7 +344,7 @@ describe('TMDB list-backed movie collections', () => {
                 collectionId: '8706524',
                 description: 'An interconnected film series.',
                 posterUrl: '',
-                backdropUrl: '',
+                heroImageUrl: '',
                 movieIds: ['1726', '999'],
                 isActive: false,
             },
@@ -359,20 +359,20 @@ describe('TMDB list-backed movie collections', () => {
             Items: [
                 {
                     collectionId: '20',
-                    name: 'Zeta Collection',
+                    collectionName: 'Zeta Collection',
                     description: 'Second collection.',
                     posterUrl: 'https://example.com/zeta.jpg',
-                    backdropUrl: '',
+                    heroImageUrl: '',
                     movieIds: ['1', '2'],
                     lastUpdated: '2025-01-01T00:00:00.000Z',
                     isActive: false,
                 },
                 {
                     collectionId: '10',
-                    name: 'Alpha Collection',
+                    collectionName: 'Alpha Collection',
                     description: 'First collection.',
                     posterUrl: '',
-                    backdropUrl: 'https://example.com/alpha.jpg',
+                    heroImageUrl: 'https://example.com/alpha.jpg',
                     movieIds: ['3'],
                 },
             ],
@@ -385,19 +385,19 @@ describe('TMDB list-backed movie collections', () => {
             collections: [
                 {
                     collectionId: '10',
-                    name: 'Alpha Collection',
+                    collectionName: 'Alpha Collection',
                     description: 'First collection.',
                     posterUrl: '',
-                    backdropUrl: 'https://example.com/alpha.jpg',
+                    heroImageUrl: 'https://example.com/alpha.jpg',
                     movieCount: 1,
                     isActive: true,
                 },
                 {
                     collectionId: '20',
-                    name: 'Zeta Collection',
+                    collectionName: 'Zeta Collection',
                     description: 'Second collection.',
                     posterUrl: 'https://example.com/zeta.jpg',
-                    backdropUrl: '',
+                    heroImageUrl: '',
                     movieCount: 2,
                     lastUpdated: '2025-01-01T00:00:00.000Z',
                     isActive: false,
@@ -422,10 +422,10 @@ describe('TMDB list-backed movie collections', () => {
                 Items: [
                     {
                         collectionId: '10',
-                        name: 'Alpha Collection',
+                        collectionName: 'Alpha Collection',
                         description: 'First collection.',
                         posterUrl: '',
-                        backdropUrl: '',
+                        heroImageUrl: '',
                         movieIds: ['1'],
                         isActive: true,
                     },
@@ -436,10 +436,10 @@ describe('TMDB list-backed movie collections', () => {
                 Items: [
                     {
                         collectionId: '20',
-                        name: 'Beta Collection',
+                        collectionName: 'Beta Collection',
                         description: 'Second collection.',
                         posterUrl: '',
-                        backdropUrl: '',
+                        heroImageUrl: '',
                         movieIds: ['2'],
                     },
                 ],
@@ -474,18 +474,18 @@ describe('TMDB list-backed movie collections', () => {
             Items: [
                 {
                     collectionId: '20',
-                    name: 'Same Name',
+                    collectionName: 'Same Name',
                     description: '',
                     posterUrl: '',
-                    backdropUrl: '',
+                    heroImageUrl: '',
                     movieIds: [],
                 },
                 {
                     collectionId: '10',
-                    name: 'Same Name',
+                    collectionName: 'Same Name',
                     description: '',
                     posterUrl: '',
-                    backdropUrl: '',
+                    heroImageUrl: '',
                     movieIds: [],
                 },
             ],
@@ -514,7 +514,7 @@ describe('TMDB list-backed movie collections', () => {
         fetchMock.mockResolvedValue(
             tmdbResponse({
                 id: 8706524,
-                name: 'Collection',
+                collectionName: 'Collection',
                 page: 1,
                 total_pages: 1,
                 items: [{ id: 1726 }],
@@ -564,10 +564,10 @@ describe('TMDB list-backed movie collections', () => {
         ddbMock.on(GetCommand).resolves({
             Item: {
                 collectionId: '8706524',
-                name: 'Collection',
+                collectionName: 'Collection',
                 description: '',
                 posterUrl: '',
-                backdropUrl: '',
+                heroImageUrl: '',
                 movieIds: ['999'],
             },
         });
@@ -580,10 +580,10 @@ describe('TMDB list-backed movie collections', () => {
         expect(responseBody(result)).toEqual({
             collection: {
                 collectionId: '8706524',
-                name: 'Collection',
+                collectionName: 'Collection',
                 description: '',
                 posterUrl: '',
-                backdropUrl: '',
+                heroImageUrl: '',
                 movieIds: ['999'],
                 isActive: true,
             },
@@ -595,10 +595,10 @@ describe('TMDB list-backed movie collections', () => {
         ddbMock.on(GetCommand).resolves({
             Item: {
                 collectionId: '8706524',
-                name: 'Collection',
+                collectionName: 'Collection',
                 description: '',
                 posterUrl: '',
-                backdropUrl: '',
+                heroImageUrl: '',
                 movieIds: ['999'],
             },
         });
@@ -615,10 +615,10 @@ describe('TMDB list-backed movie collections', () => {
         ddbMock.on(GetCommand).resolves({
             Item: {
                 collectionId: '8706524',
-                name: 'Collection',
+                collectionName: 'Collection',
                 description: '',
                 posterUrl: '',
-                backdropUrl: '',
+                heroImageUrl: '',
                 movieIds: [],
                 lastUpdated: '2026-01-01T00:00:00.000Z',
             },
@@ -637,10 +637,10 @@ describe('TMDB list-backed movie collections', () => {
             ddbMock.on(GetCommand).resolves({
                 Item: {
                     collectionId: '8706524',
-                    name: 'Collection',
+                    collectionName: 'Collection',
                     description: '',
                     posterUrl: '',
-                    backdropUrl: '',
+                    heroImageUrl: '',
                     movieIds: ['1726'],
                 },
             });
@@ -669,36 +669,36 @@ describe('TMDB list-backed movie collections', () => {
 
     it.each([
         ['non-object payload', null],
-        ['non-numeric list ID', { id: '8706524', name: 'Collection', page: 1, total_pages: 1, items: [] }],
-        ['invalid name', { id: 8706524, name: 42, page: 1, total_pages: 1, items: [] }],
+        ['non-numeric list ID', { id: '8706524', collectionName: 'Collection', page: 1, total_pages: 1, items: [] }],
+        ['invalid collectionName', { id: 8706524, collectionName: 42, page: 1, total_pages: 1, items: [] }],
         [
             'invalid description',
-            { id: 8706524, name: 'Collection', description: false, page: 1, total_pages: 1, items: [] },
+            { id: 8706524, collectionName: 'Collection', description: false, page: 1, total_pages: 1, items: [] },
         ],
         [
             'invalid poster path',
-            { id: 8706524, name: 'Collection', poster_path: false, page: 1, total_pages: 1, items: [] },
+            { id: 8706524, collectionName: 'Collection', poster_path: false, page: 1, total_pages: 1, items: [] },
         ],
         [
             'invalid backdrop path',
-            { id: 8706524, name: 'Collection', backdrop_path: false, page: 1, total_pages: 1, items: [] },
+            { id: 8706524, collectionName: 'Collection', hero_image_path: false, page: 1, total_pages: 1, items: [] },
         ],
-        ['invalid page number', { id: 8706524, name: 'Collection', page: 0, total_pages: 1, items: [] }],
-        ['invalid total pages', { id: 8706524, name: 'Collection', page: 1, total_pages: 0, items: [] }],
-        ['non-array items', { id: 8706524, name: 'Collection', page: 1, total_pages: 1, items: {} }],
-        ['invalid item ID', { id: 8706524, name: 'Collection', page: 1, total_pages: 1, items: [{ id: 0 }] }],
+        ['invalid page number', { id: 8706524, collectionName: 'Collection', page: 0, total_pages: 1, items: [] }],
+        ['invalid total pages', { id: 8706524, collectionName: 'Collection', page: 1, total_pages: 0, items: [] }],
+        ['non-array items', { id: 8706524, collectionName: 'Collection', page: 1, total_pages: 1, items: {} }],
+        ['invalid item ID', { id: 8706524, collectionName: 'Collection', page: 1, total_pages: 1, items: [{ id: 0 }] }],
         [
             'invalid item media type',
             {
                 id: 8706524,
-                name: 'Collection',
+                collectionName: 'Collection',
                 page: 1,
                 total_pages: 1,
                 items: [{ id: 1726, media_type: 42 }],
             },
         ],
-        ['wrong list ID', { id: 42, name: 'Collection', page: 1, total_pages: 1, items: [] }],
-        ['wrong page number', { id: 8706524, name: 'Collection', page: 2, total_pages: 2, items: [] }],
+        ['wrong list ID', { id: 42, collectionName: 'Collection', page: 1, total_pages: 1, items: [] }],
+        ['wrong page number', { id: 8706524, collectionName: 'Collection', page: 2, total_pages: 2, items: [] }],
     ])('returns a gateway error for %s', async (_name, payload) => {
         fetchMock.mockResolvedValue(tmdbResponse(payload));
 
@@ -729,7 +729,7 @@ describe('TMDB list-backed movie collections', () => {
             .mockResolvedValueOnce(
                 tmdbResponse({
                     id: 8706524,
-                    name: 'Collection',
+                    collectionName: 'Collection',
                     page: 1,
                     total_pages: 1,
                     items: [],
@@ -765,7 +765,7 @@ describe('TMDB list-backed movie collections', () => {
         fetchMock.mockResolvedValueOnce(new Response('', { status: 429 })).mockResolvedValueOnce(
             tmdbResponse({
                 id: 8706524,
-                name: 'Collection',
+                collectionName: 'Collection',
                 page: 1,
                 total_pages: 1,
                 items: [],
@@ -806,7 +806,7 @@ describe('TMDB list-backed movie collections', () => {
 
     it('reports exhausted request timeouts as gateway failures', async () => {
         const timeout = Object.assign(new Error('request timed out'), {
-            name: 'AbortError',
+            collectionName: 'AbortError',
         });
 
         fetchMock.mockRejectedValue(timeout);

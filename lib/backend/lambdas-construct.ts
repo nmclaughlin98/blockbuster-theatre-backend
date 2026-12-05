@@ -366,7 +366,6 @@ export class LambdaConstruct extends Construct {
             ),
             environment: {
                 BOOKINGS_TABLE_NAME: props.bookingsTable.tableName,
-                LEGACY_BOOKINGS_TABLE_NAME: props.legacyBookingsTable.tableName,
                 SHOWTIME_REGISTRY_TABLE_NAME: props.showtimeRegistryTable.tableName,
                 TABLE_NAME: props.table.tableName,
                 PRICING_TABLE_NAME: props.pricingTable.tableName,

@@ -2,7 +2,7 @@ import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda
 import { DynamoDBDocumentClient, QueryCommand, type NativeAttributeValue } from '@aws-sdk/lib-dynamodb';
 import { createDynamoDBClient } from '../Shared/dynamodb-client';
 import { json, jsonResponseByteLength, log } from '../utils/common';
-import type { MovieSummary } from '../../lib/interfaces';
+import type { MovieSummary } from '../../../../lib/interfaces';
 import { projectMovieSummary } from '../utils/movie-projection';
 import { isMovieRecord } from '../utils/movie-validation';
 import { ShowtimeIdError } from '../utils/showtime-ids';

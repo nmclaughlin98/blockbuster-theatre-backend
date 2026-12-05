@@ -1,7 +1,7 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { DynamoDBDocumentClient, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { createDynamoDBClient } from '../Shared/dynamodb-client';
-import type { MovieCollectionRecord } from '../../lib/interfaces';
+import type { MovieCollectionRecord } from '../../../../lib/interfaces';
 import { intEnv, json, log, mapWithConcurrency, sleep } from '../utils/common';
 
 const docClient = DynamoDBDocumentClient.from(createDynamoDBClient());
@@ -16,7 +16,7 @@ type RefreshResult =
     | {
           collectionId: string;
           success: true;
-          name: string;
+          collectionName: string;
           movieCount: number;
           lastUpdated: string;
       }
@@ -37,7 +37,7 @@ interface TmdbListResponse {
     name: string;
     description?: string | null;
     poster_path?: string | null;
-    backdrop_path?: string | null;
+    hero_image_path?: string | null;
     page: number;
     total_pages: number;
     items: TmdbListItem[];
@@ -261,11 +261,11 @@ async function refreshList(listId: string, requestId: string | undefined): Promi
 
         const collection: MovieCollectionRecord = {
             collectionId: listId,
-            name: firstPage.name,
+            collectionName: firstPage.name,
             description: firstPage.description ?? '',
             posterUrl: firstPage.poster_path ? `https://image.tmdb.org/t/p/w500${firstPage.poster_path}` : '',
-            backdropUrl: firstPage.backdrop_path
-                ? `https://image.tmdb.org/t/p/w1280${firstPage.backdrop_path}`
+            heroImageUrl: firstPage.hero_image_path
+                ? `https://image.tmdb.org/t/p/w1280${firstPage.hero_image_path}`
                 : '',
             movieIds,
             isActive: true,
@@ -277,21 +277,21 @@ async function refreshList(listId: string, requestId: string | undefined): Promi
                 TableName: COLLECTIONS_TABLE_NAME,
                 Key: { collectionId: listId },
                 UpdateExpression:
-                    'SET #name = :name, #description = :description, #posterUrl = :posterUrl, #backdropUrl = :backdropUrl, #movieIds = :movieIds, #lastUpdated = :lastUpdated, #isActive = if_not_exists(#isActive, :isActive)',
+                    'SET #collectionName = :collectionName, #description = :description, #posterUrl = :posterUrl, #backdropUrl = :backdropUrl, #movieIds = :movieIds, #lastUpdated = :lastUpdated, #isActive = if_not_exists(#isActive, :isActive)',
                 ExpressionAttributeNames: {
-                    '#name': 'name',
+                    '#collectionName': 'collectionName',
                     '#description': 'description',
                     '#posterUrl': 'posterUrl',
-                    '#backdropUrl': 'backdropUrl',
+                    '#heroImageUrl': 'heroImageUrl',
                     '#movieIds': 'movieIds',
                     '#lastUpdated': 'lastUpdated',
                     '#isActive': 'isActive',
                 },
                 ExpressionAttributeValues: {
-                    ':name': collection.name,
+                    ':collectionName': collection.collectionName,
                     ':description': collection.description,
                     ':posterUrl': collection.posterUrl,
-                    ':backdropUrl': collection.backdropUrl,
+                    ':heroImageUrl': collection.heroImageUrl,
                     ':movieIds': collection.movieIds,
                     ':lastUpdated': collection.lastUpdated,
                     ':isActive': true,
@@ -309,7 +309,7 @@ async function refreshList(listId: string, requestId: string | undefined): Promi
         return {
             collectionId: listId,
             success: true,
-            name: collection.name,
+            collectionName: collection.collectionName,
             movieCount: movieIds.length,
             lastUpdated: collection.lastUpdated,
         };

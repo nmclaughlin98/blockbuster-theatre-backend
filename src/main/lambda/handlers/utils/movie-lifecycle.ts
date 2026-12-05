@@ -1,6 +1,6 @@
-import type { MovieRecord } from '../../lib/interfaces';
-import type { MovieLifecycleStatus } from '../../lib/interfaces/movie-summary';
-import type { MovieShowtimes } from '../../lib/interfaces';
+import type { MovieRecord } from '../../../../lib/interfaces';
+import type { MovieLifecycleStatus } from '../../../../lib/interfaces/movie-summary';
+import type { MovieShowtimes } from '../../../../lib/interfaces';
 
 export function dateOnly(value: string): string {
     return value.slice(0, 10);

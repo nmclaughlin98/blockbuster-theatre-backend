@@ -1,4 +1,4 @@
-import type { MovieCollectionRecord } from '../../lib/interfaces';
+import type { MovieCollectionRecord } from '../../../../lib/interfaces';
 
 type UnknownRecord = Record<string, unknown>;
 

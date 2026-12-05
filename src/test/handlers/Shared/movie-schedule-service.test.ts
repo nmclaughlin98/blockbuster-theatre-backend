@@ -14,7 +14,7 @@ import {
 } from '../../../main/lambda/handlers/utils/movie-schedule-service';
 import { todayInTheatre } from '../../../main/lambda/handlers/utils/movie-lifecycle';
 import { generateShowtimes } from '../../../main/lambda/handlers/utils/showtime-schedule';
-import type { MovieRecord } from '../../../main/lambda/lib/interfaces';
+import type { MovieRecord } from '../../../lib/interfaces';
 
 process.env.TABLE_NAME = 'test-movies';
 process.env.SHOWTIME_REGISTRY_TABLE_NAME = 'test-showtime-registry';

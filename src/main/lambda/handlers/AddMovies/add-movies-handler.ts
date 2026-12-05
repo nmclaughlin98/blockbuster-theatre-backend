@@ -6,7 +6,7 @@ import {
     UpdateCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { createDynamoDBClient } from '../Shared/dynamodb-client';
-import type { ProcessResult, TmdbMovieResponse } from '../../lib/interfaces';
+import type { ProcessResult, TmdbMovieResponse } from '../../../../lib/interfaces';
 import { intEnv, json, log, mapWithConcurrency, normalizeMovieIds, sleep } from '../utils/common';
 import { projectTmdb } from '../utils/movie-projection';
 import { isMovieRecord, isTmdbMovieResponse } from '../utils/movie-validation';

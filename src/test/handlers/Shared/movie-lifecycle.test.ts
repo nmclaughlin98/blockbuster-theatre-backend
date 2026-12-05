@@ -2,7 +2,7 @@ import {
     isMovieScheduleDateAllowed,
     movieLifecycleStatus,
 } from '../../../main/lambda/handlers/utils/movie-lifecycle';
-import type { MovieRecord } from '../../../main/lambda/lib/interfaces';
+import type { MovieRecord } from '../../../lib/interfaces';
 
 const movie: MovieRecord = {
     tmdbId: '123456',

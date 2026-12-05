@@ -8,7 +8,7 @@ import {
 import { createHash } from 'crypto';
 import { DynamoDBDocumentClient, GetCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 import { createDynamoDBClient } from '../Shared/dynamodb-client';
-import { GuestConversionTokenRecord } from '../../lib/interfaces/GuestConversionTokenRecord';
+import { GuestConversionTokenRecord } from '../../../../lib/interfaces/guest-conversion-token-record';
 
 const cognitoClient = new CognitoIdentityProviderClient({
     region: process.env.AWS_REGION ?? 'eu-west-2',

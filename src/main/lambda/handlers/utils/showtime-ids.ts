@@ -8,7 +8,7 @@ import {
     type NativeAttributeValue,
 } from '@aws-sdk/lib-dynamodb';
 import { createDynamoDBClient } from '../Shared/dynamodb-client';
-import type { MovieShowtimes, ScreenedShowtime } from '../../lib/interfaces';
+import type { MovieShowtimes, ScreenedShowtime } from '../../../../lib/interfaces';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 const SHOWTIME_ID_PATTERN = /^(\d{6})_(\d{4}-\d{2}-\d{2})_((?:[01]\d|2[0-3])[0-5]\d)$/;
