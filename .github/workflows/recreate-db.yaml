@@ -1,4 +1,4 @@
-name: Recreate DynamoDB Seed Data
+name: (Optional) Recreate DynamoDB Seed Data
 
 on:
     workflow_dispatch:

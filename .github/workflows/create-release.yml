@@ -11,6 +11,8 @@ permissions:
 jobs:
   draft-release:
     if: github.event.pull_request.merged == true
-    uses: nmclaughlin98/shared-gh-actions-workflows/.github/workflows/create-release-on-merge.yml@main
-    with:
-      release-body: ${{ github.event.pull_request.body }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: nmclaughlin98/shared-gh-actions-workflows/actions/create-release-on-merge-to-main@create-release-on-merge-to-main/v1
+        with:
+          release-body: ${{ github.event.pull_request.body }}

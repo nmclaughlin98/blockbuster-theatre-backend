@@ -5,6 +5,11 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened]
 
+permissions:
+  contents: read
+
 jobs:
   check-version:
-    uses: nmclaughlin98/shared-gh-actions-workflows/.github/workflows/check-version-bump.yml@main
+    runs-on: ubuntu-latest
+    steps:
+      - uses: nmclaughlin98/shared-gh-actions-workflows/actions/check-version-bump@check-version-bump/v1
