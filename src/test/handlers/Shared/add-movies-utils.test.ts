@@ -47,13 +47,10 @@ describe('add movies utilities', () => {
     });
 
     describe('json', () => {
-        it('returns JSON with the expected API headers', () => {
+        it('returns JSON without defining a CORS policy in the Lambda response', () => {
             expect(json(201, { created: true })).toEqual({
                 statusCode: 201,
-                headers: expect.objectContaining({
-                    'Content-Type': 'application/json',
-                    'Access-Control-Allow-Origin': '*',
-                }),
+                headers: { 'Content-Type': 'application/json' },
                 body: '{"created":true}',
             });
         });

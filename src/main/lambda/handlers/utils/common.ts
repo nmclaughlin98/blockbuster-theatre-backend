@@ -13,9 +13,6 @@ type LogLevel = 'INFO' | 'WARN' | 'ERROR';
 
 const headers = {
     'Content-Type': 'application/json',
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type,Authorization',
-    'Access-Control-Allow-Methods': 'OPTIONS,GET,POST,PATCH',
 };
 
 /**
@@ -40,7 +37,7 @@ export function intEnv(name: string, fallback: number): number {
 }
 
 /**
- * Creates an API Gateway JSON response with the shared CORS headers.
+ * Creates an API Gateway JSON response; CORS is managed by the gateway or local API server.
  * @param statusCode HTTP response status.
  * @param body Value to serialize as JSON.
  * @returns The API Gateway response.

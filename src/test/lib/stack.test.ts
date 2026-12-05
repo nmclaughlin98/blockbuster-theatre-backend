@@ -413,6 +413,24 @@ describe('BackendStack', () => {
         });
     });
 
+    it('restricts production API CORS to explicitly allowed frontend origins', () => {
+        const template = Template.fromStack(stack);
+        const api = Object.values(template.findResources('AWS::ApiGatewayV2::Api')).find(
+            (resource) => resource.Properties.Name === 'blockbuster-theatre-prod-api-gateway',
+        );
+
+        expect(api?.Properties.CorsConfiguration.AllowOrigins).toEqual([
+            'https://blockbuster-theatre.nml-applications.com',
+            'http://192.168.86.23:5173',
+            'http://localhost:3000',
+            'http://localhost:4173',
+            'http://localhost:5173',
+            'http://127.0.0.1:3000',
+            'http://127.0.0.1:4173',
+            'http://127.0.0.1:5173',
+        ]);
+    });
+
     it('should create API Gateway integration', () => {
         const template = Template.fromStack(stack);
         template.hasResourceProperties('AWS::ApiGatewayV2::Integration', {

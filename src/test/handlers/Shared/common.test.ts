@@ -12,6 +12,7 @@ describe('shared JSON responses', () => {
         const response = json(statusCode, { message: 'do not include response data' });
 
         expect(response.statusCode).toBe(statusCode);
+        expect(response.headers).toEqual({ 'Content-Type': 'application/json' });
         expect(JSON.parse(String(logger.mock.calls[0][0]))).toMatchObject({
             level,
             message: 'API response completed.',
