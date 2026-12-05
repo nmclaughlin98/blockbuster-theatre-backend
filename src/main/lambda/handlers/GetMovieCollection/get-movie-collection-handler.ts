@@ -5,7 +5,7 @@ import type { MovieCollectionRecord, MovieRecord } from '../../../../lib/interfa
 import { json, log, mapWithConcurrency } from '../utils/common';
 import { projectMovieSummary } from '../utils/movie-projection';
 import { isMovieRecord } from '../utils/movie-validation';
-import { isMovieCollectionRecord } from '../utils/collection-validation';
+import { normalizeMovieCollectionRecord } from '../utils/collection-validation';
 import { ShowtimeIdError } from '../utils/showtime-ids';
 
 const docClient = DynamoDBDocumentClient.from(createDynamoDBClient());
@@ -78,11 +78,12 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
             }),
         );
 
-        if (!result.Item || !isMovieCollectionRecord(result.Item)) {
+        const collection = normalizeMovieCollectionRecord(result.Item);
+
+        if (!collection) {
             return json(404, { message: 'TMDB list collection not found.' });
         }
 
-        const collection = result.Item;
         const movies = await mapWithConcurrency(collection.movieIds, 5, getMovie);
         const movieSummaries = await mapWithConcurrency(
             movies.filter((movie): movie is MovieRecord => movie !== undefined),

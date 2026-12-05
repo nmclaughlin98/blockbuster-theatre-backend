@@ -37,7 +37,7 @@ interface TmdbListResponse {
     name: string;
     description?: string | null;
     poster_path?: string | null;
-    hero_image_path?: string | null;
+    backdrop_path?: string | null;
     page: number;
     total_pages: number;
     items: TmdbListItem[];
@@ -264,8 +264,8 @@ async function refreshList(listId: string, requestId: string | undefined): Promi
             collectionName: firstPage.name,
             description: firstPage.description ?? '',
             posterUrl: firstPage.poster_path ? `https://image.tmdb.org/t/p/w500${firstPage.poster_path}` : '',
-            heroImageUrl: firstPage.hero_image_path
-                ? `https://image.tmdb.org/t/p/w1280${firstPage.hero_image_path}`
+            heroImageUrl: firstPage.backdrop_path
+                ? `https://image.tmdb.org/t/p/w1280${firstPage.backdrop_path}`
                 : '',
             movieIds,
             isActive: true,
@@ -277,7 +277,7 @@ async function refreshList(listId: string, requestId: string | undefined): Promi
                 TableName: COLLECTIONS_TABLE_NAME,
                 Key: { collectionId: listId },
                 UpdateExpression:
-                    'SET #collectionName = :collectionName, #description = :description, #posterUrl = :posterUrl, #backdropUrl = :backdropUrl, #movieIds = :movieIds, #lastUpdated = :lastUpdated, #isActive = if_not_exists(#isActive, :isActive)',
+                    'SET #collectionName = :collectionName, #description = :description, #posterUrl = :posterUrl, #heroImageUrl = :heroImageUrl, #movieIds = :movieIds, #lastUpdated = :lastUpdated, #isActive = if_not_exists(#isActive, :isActive)',
                 ExpressionAttributeNames: {
                     '#collectionName': 'collectionName',
                     '#description': 'description',

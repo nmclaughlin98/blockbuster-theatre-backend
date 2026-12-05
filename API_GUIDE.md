@@ -147,23 +147,23 @@ The bulk upsert endpoints use the same JWT authorizer as the existing movie admi
 
 ## Movie collections
 
-TMDB lists are the source of truth for collections. Each collection record stores the TMDB list name, description, poster URL, backdrop URL, and every movie ID in the list. The IDs are stored even if those movies have not been imported into the movie catalogue yet. Movie records do not store collection membership.
+TMDB lists are the source of truth for collections. Each collection record stores the TMDB list name as `collectionName`, its description, poster URL, hero image URL, and every movie ID in the list. The IDs are stored even if those movies have not been imported into the movie catalogue yet. Movie records do not store collection membership.
 
 List all stored collections with the public endpoint:
 
 `GET /collections`
 
-The response contains collection summaries sorted by name. Each summary includes `collectionId`, `name`, `description`, `posterUrl`, `backdropUrl`, `movieCount`, `isActive`, and `lastUpdated` when available. `isActive` defaults to `true` for collections without a stored value. Movie IDs are omitted; request a collection by ID to retrieve its full details.
+The response contains collection summaries sorted by `collectionName`. Each summary includes `collectionId`, `collectionName`, `description`, `posterUrl`, `heroImageUrl`, `movieCount`, `isActive`, and `lastUpdated` when available. `isActive` defaults to `true` for collections without a stored value. Movie IDs are omitted; request a collection by ID to retrieve its full details.
 
 ```json
 {
     "collections": [
         {
             "collectionId": "8706524",
-            "name": "Marvel Cinematic Universe",
+            "collectionName": "Marvel Cinematic Universe",
             "description": "An interconnected film series.",
             "posterUrl": "",
-            "backdropUrl": "",
+            "heroImageUrl": "",
             "isActive": true,
             "movieCount": 3
         }
@@ -198,7 +198,7 @@ Example partial-success response:
         {
             "collectionId": "8706524",
             "success": true,
-            "name": "Marvel Cinematic Universe",
+            "collectionName": "Marvel Cinematic Universe",
             "movieCount": 3,
             "lastUpdated": "2025-01-01T00:00:00.000Z"
         },
@@ -222,10 +222,10 @@ Example collection portion of the response:
 {
     "collection": {
         "collectionId": "8706524",
-        "name": "Marvel Cinematic Universe",
+        "collectionName": "Marvel Cinematic Universe",
         "description": "An interconnected film series.",
         "posterUrl": "",
-        "backdropUrl": "",
+        "heroImageUrl": "",
         "movieIds": ["1726", "1724", "999"],
         "isActive": true
     },

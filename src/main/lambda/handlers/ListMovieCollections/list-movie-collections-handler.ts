@@ -1,7 +1,7 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { json, log } from '../utils/common';
 import { scanTable } from '../Shared/scan-table';
-import { isMovieCollectionRecord } from '../utils/collection-validation';
+import { normalizeMovieCollectionRecord } from '../utils/collection-validation';
 
 const COLLECTIONS_TABLE_NAME = process.env.COLLECTIONS_TABLE_NAME ?? '';
 
@@ -18,22 +18,28 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
         const records = await scanTable(COLLECTIONS_TABLE_NAME);
         const collections = records
             .map((record) => {
-                if (!isMovieCollectionRecord(record)) {
+                const collection = normalizeMovieCollectionRecord(record);
+
+                if (!collection) {
                     throw new Error('DynamoDB returned an invalid movie collection record.');
                 }
 
                 return {
-                    collectionId: record.collectionId,
-                    name: record.collectionName,
-                    description: record.description,
-                    posterUrl: record.posterUrl,
-                    backdropUrl: record.heroImageUrl,
-                    movieCount: record.movieIds.length,
-                    isActive: record.isActive ?? true,
-                    ...(record.lastUpdated && { lastUpdated: record.lastUpdated }),
+                    collectionId: collection.collectionId,
+                    collectionName: collection.collectionName,
+                    description: collection.description,
+                    posterUrl: collection.posterUrl,
+                    heroImageUrl: collection.heroImageUrl,
+                    movieCount: collection.movieIds.length,
+                    isActive: collection.isActive ?? true,
+                    ...(collection.lastUpdated && { lastUpdated: collection.lastUpdated }),
                 };
             })
-            .sort((a, b) => a.name.localeCompare(b.name) || a.collectionId.localeCompare(b.collectionId));
+            .sort(
+                (a, b) =>
+                    a.collectionName.localeCompare(b.collectionName) ||
+                    a.collectionId.localeCompare(b.collectionId),
+            );
 
         return json(200, { collections });
     } catch (error: unknown) {

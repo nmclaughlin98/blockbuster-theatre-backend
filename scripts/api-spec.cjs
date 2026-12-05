@@ -49,7 +49,7 @@ const booking = object({
     time: str, screen: str, guestName: str, ticketCount: num,
 });
 const collection = object({
-    collectionId: str, name: str, description: str, posterUrl: str, backdropUrl: str,
+    collectionId: str, collectionName: str, description: str, posterUrl: str, heroImageUrl: str,
     isActive: bool, movieCount: { type: 'integer' }, movieIds: strings, lastUpdated: str,
 });
 const rawMovie = object({
@@ -130,7 +130,7 @@ const paths = {
     '/movies/tmdb-ids': { get: operation('List imported TMDB IDs', { secure: true, result: object({ tmdbIds: strings }) }) },
     '/collections': { get: operation('List movie collections', { result: object({ collections: array(collection) }) }) },
     '/collections/{id}': { get: operation('Get a movie collection', { parameters: [pathParam('id'), dateParam], result: object({ collection, movies: array(ref('Movie')) }), responses: { '404': response('Collection not found', ref('Error')) } }) },
-    '/collections/refresh': { post: operation('Refresh TMDB collections', { secure: true, request: object({ ids: { ...array({ oneOf: [str, { type: 'integer' }] }), minItems: 1, maxItems: 25 } }, ['ids']), result: object({ message: str, refreshedCount: num, failedCount: num, results: array(object({ collectionId: str, success: bool, name: str, movieCount: num, lastUpdated: str, statusCode: num, message: str })) }), responses: { '207': response('One or more collections failed', object({ message: str, refreshedCount: num, failedCount: num, results: array({ type: 'object' }) })) } }) },
+    '/collections/refresh': { post: operation('Refresh TMDB collections', { secure: true, request: object({ ids: { ...array({ oneOf: [str, { type: 'integer' }] }), minItems: 1, maxItems: 25 } }, ['ids']), result: object({ message: str, refreshedCount: num, failedCount: num, results: array(object({ collectionId: str, success: bool, collectionName: str, movieCount: num, lastUpdated: str, statusCode: num, message: str })) }), responses: { '207': response('One or more collections failed', object({ message: str, refreshedCount: num, failedCount: num, results: array({ type: 'object' }) })) } }) },
     '/bookings': {
         get: operation('List booked seats (legacy)', { description: 'Provide showtimeId and date, or movieId, date, day and time.', parameters: [query('showtimeId'), query('movieId'), dateParam, query('day'), query('time')], result: object({ movieId: str, showtimeId: str, date, showtime, bookedSeats: strings }) }),
         post: operation('Create a booking (legacy)', { request: object({ movieId: str, date, showtime, seats: strings, offerId: str }, ['movieId', 'date', 'showtime', 'seats']), status: '201', result: object({ bookingId: str, userId: str, movieId: str, movieTitle: str, date, showtimeId: str, showtime, seats: strings, bookedAt: str }), responses: { '409': response('Seat already booked', ref('Error')) } }),

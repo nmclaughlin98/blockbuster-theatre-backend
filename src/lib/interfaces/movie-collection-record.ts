@@ -6,5 +6,5 @@ export interface MovieCollectionRecord {
     heroImageUrl: string;
     movieIds: string[];
     isActive?: boolean;
-    lastUpdated: string;
+    lastUpdated?: string;
 }

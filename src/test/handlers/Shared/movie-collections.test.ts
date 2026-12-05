@@ -106,10 +106,10 @@ describe('TMDB list-backed movie collections', () => {
             if (url.searchParams.get('page') === '1') {
                 return tmdbResponse({
                     id: 8706524,
-                    collectionName: 'Marvel Cinematic Universe',
+                    name: 'Marvel Cinematic Universe',
                     description: 'An interconnected film series.',
                     poster_path: null,
-                    hero_image_path: null,
+                    backdrop_path: null,
                     page: 1,
                     total_pages: 2,
                     items: [
@@ -121,10 +121,10 @@ describe('TMDB list-backed movie collections', () => {
 
             return tmdbResponse({
                 id: 8706524,
-                collectionName: 'Marvel Cinematic Universe',
+                name: 'Marvel Cinematic Universe',
                 description: 'An interconnected film series.',
                 poster_path: null,
-                hero_image_path: null,
+                backdrop_path: null,
                 page: 2,
                 total_pages: 2,
                 items: [
@@ -171,6 +171,10 @@ describe('TMDB list-backed movie collections', () => {
                 ':isActive': true,
             },
         });
+
+        expect(ddbMock.commandCalls(UpdateCommand)[0].args[0].input.UpdateExpression).toContain(
+            '#heroImageUrl = :heroImageUrl',
+        );
 
         expect(ddbMock.commandCalls(UpdateCommand)[0].args[0].input.UpdateExpression).toContain(
             '#isActive = if_not_exists(#isActive, :isActive)',
@@ -235,7 +239,7 @@ describe('TMDB list-backed movie collections', () => {
 
             return tmdbResponse({
                 id: 8706524,
-                collectionName: 'Marvel Cinematic Universe',
+                name: 'Marvel Cinematic Universe',
                 description: 'An interconnected film series.',
                 page: 1,
                 total_pages: 1,
@@ -294,10 +298,10 @@ describe('TMDB list-backed movie collections', () => {
         fetchMock.mockResolvedValue(
             tmdbResponse({
                 id: 8706524,
-                collectionName: 'Marvel Cinematic Universe',
+                name: 'Marvel Cinematic Universe',
                 description: 'Description.',
                 poster_path: '/poster.jpg',
-                hero_image_path: '/backdrop.jpg',
+                backdrop_path: '/backdrop.jpg',
                 page: 1,
                 total_pages: 1,
                 items: [{ id: 1726, media_type: 'movie' }],
@@ -408,6 +412,38 @@ describe('TMDB list-backed movie collections', () => {
         expect(ddbMock.commandCalls(ScanCommand)[0].args[0].input.TableName).toBe('test-collections');
     });
 
+    it('normalizes legacy collection attributes into the renamed API fields', async () => {
+        ddbMock.on(ScanCommand).resolves({
+            Items: [
+                {
+                    collectionId: '10',
+                    name: 'Legacy Collection',
+                    description: 'Existing stored record.',
+                    posterUrl: '',
+                    backdropUrl: 'https://example.com/hero.jpg',
+                    movieIds: ['1'],
+                },
+            ],
+        });
+
+        const result = await listCollections(createEvent());
+
+        expect(result).toMatchObject({ statusCode: 200 });
+        expect(responseBody(result)).toEqual({
+            collections: [
+                {
+                    collectionId: '10',
+                    collectionName: 'Legacy Collection',
+                    description: 'Existing stored record.',
+                    posterUrl: '',
+                    heroImageUrl: 'https://example.com/hero.jpg',
+                    movieCount: 1,
+                    isActive: true,
+                },
+            ],
+        });
+    });
+
     it('returns an empty collection list when the table has no records', async () => {
         const result = await listCollections(createEvent());
 
@@ -514,7 +550,7 @@ describe('TMDB list-backed movie collections', () => {
         fetchMock.mockResolvedValue(
             tmdbResponse({
                 id: 8706524,
-                collectionName: 'Collection',
+                name: 'Collection',
                 page: 1,
                 total_pages: 1,
                 items: [{ id: 1726 }],
@@ -669,36 +705,36 @@ describe('TMDB list-backed movie collections', () => {
 
     it.each([
         ['non-object payload', null],
-        ['non-numeric list ID', { id: '8706524', collectionName: 'Collection', page: 1, total_pages: 1, items: [] }],
-        ['invalid collectionName', { id: 8706524, collectionName: 42, page: 1, total_pages: 1, items: [] }],
+        ['non-numeric list ID', { id: '8706524', name: 'Collection', page: 1, total_pages: 1, items: [] }],
+        ['invalid collection name', { id: 8706524, name: 42, page: 1, total_pages: 1, items: [] }],
         [
             'invalid description',
-            { id: 8706524, collectionName: 'Collection', description: false, page: 1, total_pages: 1, items: [] },
+            { id: 8706524, name: 'Collection', description: false, page: 1, total_pages: 1, items: [] },
         ],
         [
             'invalid poster path',
-            { id: 8706524, collectionName: 'Collection', poster_path: false, page: 1, total_pages: 1, items: [] },
+            { id: 8706524, name: 'Collection', poster_path: false, page: 1, total_pages: 1, items: [] },
         ],
         [
             'invalid backdrop path',
-            { id: 8706524, collectionName: 'Collection', hero_image_path: false, page: 1, total_pages: 1, items: [] },
+            { id: 8706524, name: 'Collection', backdrop_path: false, page: 1, total_pages: 1, items: [] },
         ],
-        ['invalid page number', { id: 8706524, collectionName: 'Collection', page: 0, total_pages: 1, items: [] }],
-        ['invalid total pages', { id: 8706524, collectionName: 'Collection', page: 1, total_pages: 0, items: [] }],
-        ['non-array items', { id: 8706524, collectionName: 'Collection', page: 1, total_pages: 1, items: {} }],
-        ['invalid item ID', { id: 8706524, collectionName: 'Collection', page: 1, total_pages: 1, items: [{ id: 0 }] }],
+        ['invalid page number', { id: 8706524, name: 'Collection', page: 0, total_pages: 1, items: [] }],
+        ['invalid total pages', { id: 8706524, name: 'Collection', page: 1, total_pages: 0, items: [] }],
+        ['non-array items', { id: 8706524, name: 'Collection', page: 1, total_pages: 1, items: {} }],
+        ['invalid item ID', { id: 8706524, name: 'Collection', page: 1, total_pages: 1, items: [{ id: 0 }] }],
         [
             'invalid item media type',
             {
                 id: 8706524,
-                collectionName: 'Collection',
+                name: 'Collection',
                 page: 1,
                 total_pages: 1,
                 items: [{ id: 1726, media_type: 42 }],
             },
         ],
-        ['wrong list ID', { id: 42, collectionName: 'Collection', page: 1, total_pages: 1, items: [] }],
-        ['wrong page number', { id: 8706524, collectionName: 'Collection', page: 2, total_pages: 2, items: [] }],
+        ['wrong list ID', { id: 42, name: 'Collection', page: 1, total_pages: 1, items: [] }],
+        ['wrong page number', { id: 8706524, name: 'Collection', page: 2, total_pages: 2, items: [] }],
     ])('returns a gateway error for %s', async (_name, payload) => {
         fetchMock.mockResolvedValue(tmdbResponse(payload));
 
@@ -729,7 +765,7 @@ describe('TMDB list-backed movie collections', () => {
             .mockResolvedValueOnce(
                 tmdbResponse({
                     id: 8706524,
-                    collectionName: 'Collection',
+                    name: 'Collection',
                     page: 1,
                     total_pages: 1,
                     items: [],
@@ -765,7 +801,7 @@ describe('TMDB list-backed movie collections', () => {
         fetchMock.mockResolvedValueOnce(new Response('', { status: 429 })).mockResolvedValueOnce(
             tmdbResponse({
                 id: 8706524,
-                collectionName: 'Collection',
+                name: 'Collection',
                 page: 1,
                 total_pages: 1,
                 items: [],
@@ -806,7 +842,7 @@ describe('TMDB list-backed movie collections', () => {
 
     it('reports exhausted request timeouts as gateway failures', async () => {
         const timeout = Object.assign(new Error('request timed out'), {
-            collectionName: 'AbortError',
+            name: 'AbortError',
         });
 
         fetchMock.mockRejectedValue(timeout);

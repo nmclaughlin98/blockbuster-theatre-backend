@@ -139,7 +139,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
             );
 
             const visibleItems = (result.Items ?? []).filter((item) => item.visible !== false);
-            const pageMovies = visibleItems.map((item) => {
+            const pageMovies = await Promise.all(visibleItems.map(async (item) => {
                 // Legacy records without visible remain public; preserve the summary's boolean shape.
                 const normalized = item.visible === undefined ? { ...item, visible: true } : item;
 
@@ -148,7 +148,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
                 }
 
                 return projectMovieSummary(normalized);
-            });
+            }));
 
             const nextToken = encodeNextToken(result.LastEvaluatedKey);
             const combined = [...movies, ...pageMovies];
