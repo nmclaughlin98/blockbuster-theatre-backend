@@ -24,10 +24,10 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
 
                 return {
                     collectionId: record.collectionId,
-                    name: record.name,
+                    name: record.collectionName,
                     description: record.description,
                     posterUrl: record.posterUrl,
-                    backdropUrl: record.backdropUrl,
+                    backdropUrl: record.heroImageUrl,
                     movieCount: record.movieIds.length,
                     isActive: record.isActive ?? true,
                     ...(record.lastUpdated && { lastUpdated: record.lastUpdated }),
