@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  check-version:
+  verify-version:
     runs-on: ubuntu-latest
     steps:
       - name: Skip notice for draft PR
