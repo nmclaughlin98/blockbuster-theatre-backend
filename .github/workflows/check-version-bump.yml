@@ -16,7 +16,7 @@ jobs:
         if: ${{ github.event.pull_request.draft }}
         run: |
           echo "⏭️ Skipping version bump check because this PR is still a draft."
-          echo "⏭️ **Skipped:** Version bump check is bypassed while the PR is in draft state. Mark as **Ready for review** to run." >> "$GITHUB_STEP_SUMMARY"
+          echo "⏭️ **Skipped:** Version bump check is only enforced when the PR is marked as **Ready for review** to run." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check version bump
         if: ${{ !github.event.pull_request.draft }}
