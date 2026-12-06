@@ -23,7 +23,7 @@ describe('BlockbusterTheatreAuthStack', () => {
         template.resourceCountIs('AWS::Cognito::UserPool', 1);
         template.resourceCountIs('AWS::Cognito::UserPoolDomain', 1);
         template.resourceCountIs('AWS::Cognito::UserPoolResourceServer', 2);
-        template.resourceCountIs('AWS::Cognito::UserPoolClient', 3);
+        template.resourceCountIs('AWS::Cognito::UserPoolClient', 4);
     });
 
     it('creates the shared Cognito User Pool with self-signup and password policy', () => {
@@ -81,11 +81,28 @@ describe('BlockbusterTheatreAuthStack', () => {
         });
     });
 
+    it('creates AndroidAppClient as a public SRP-only client', () => {
+        const template = Template.fromStack(stack);
+        template.hasResourceProperties('AWS::Cognito::UserPoolClient', {
+            ClientName: 'blockbuster-theatre-android',
+            GenerateSecret: false,
+            ExplicitAuthFlows: ['ALLOW_USER_SRP_AUTH'],
+            AllowedOAuthFlowsUserPoolClient: false,
+            AllowedOAuthFlows: Match.absent(),
+            AllowedOAuthScopes: Match.absent(),
+            EnableTokenRevocation: true,
+        });
+    });
+
     it('outputs the user pool ID and public SRP app client ID', () => {
         const template = Template.fromStack(stack);
         template.hasOutput('UserPoolId', { Description: 'Cognito user pool ID' });
         template.hasOutput('BackendClientId', {
             Description: 'Cognito public backend app client ID (SRP)',
+        });
+
+        template.hasOutput('AndroidClientId', {
+            Description: 'Cognito public Android app client ID (SRP)',
         });
     });
 
@@ -157,6 +174,11 @@ describe('BlockbusterTheatreAuthStack', () => {
 
         template.hasResourceProperties('AWS::SSM::Parameter', {
             Name: AUTH_SSM_PARAMETER_NAMES.BACKEND_CLIENT_ID,
+            Type: 'String',
+        });
+
+        template.hasResourceProperties('AWS::SSM::Parameter', {
+            Name: AUTH_SSM_PARAMETER_NAMES.ANDROID_CLIENT_ID,
             Type: 'String',
         });
 

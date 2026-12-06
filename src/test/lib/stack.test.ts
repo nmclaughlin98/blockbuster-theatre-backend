@@ -54,6 +54,7 @@ describe('BackendStack', () => {
         stack = new BackendStack(app, 'TestBackendStack', {
             prodUserPoolId: 'eu-west-2_sharedpool',
             prodUserPoolClientId: 'sharedbackendclientid',
+            prodAndroidClientId: 'sharedandroidclientid',
             prodPostmanClientId: 'postmanclientid',
             prodAlexaClientId: 'alexaclientid',
             env: { account: '334624057595', region: 'eu-west-2' },
@@ -71,7 +72,12 @@ describe('BackendStack', () => {
             Name: 'blockbuster-theatre-prod-CognitoJwtAuthorizer',
             AuthorizerType: 'JWT',
             JwtConfiguration: {
-                Audience: ['sharedbackendclientid', 'postmanclientid', 'alexaclientid'],
+                Audience: [
+                    'sharedbackendclientid',
+                    'sharedandroidclientid',
+                    'postmanclientid',
+                    'alexaclientid',
+                ],
                 Issuer: 'https://cognito-idp.eu-west-2.amazonaws.com/eu-west-2_sharedpool',
             },
         });
@@ -127,6 +133,7 @@ describe('BackendStack', () => {
             envName,
             prodUserPoolId: 'eu-west-2_sharedpool',
             prodUserPoolClientId: 'sharedclientid',
+            prodAndroidClientId: 'androidclientid',
             prodPostmanClientId: 'postmanclientid',
             prodAlexaClientId: 'alexaclientid',
             env: { account: '334624057595', region: 'eu-west-2' },
@@ -141,6 +148,7 @@ describe('BackendStack', () => {
             envName: 'dev',
             prodUserPoolId: 'eu-west-2_sharedpool',
             prodUserPoolClientId: 'sharedclientid',
+            prodAndroidClientId: 'androidclientid',
             prodPostmanClientId: 'postmanclientid',
             prodAlexaClientId: 'alexaclientid',
             env: { account: '334624057595', region: 'eu-west-2' },
@@ -209,7 +217,7 @@ describe('BackendStack', () => {
             Name: 'blockbuster-theatre-dev-CognitoJwtAuthorizer',
             AuthorizerType: 'JWT',
             JwtConfiguration: {
-                Audience: ['sharedclientid', 'postmanclientid', 'alexaclientid'],
+                Audience: ['sharedclientid', 'androidclientid', 'postmanclientid', 'alexaclientid'],
                 Issuer: 'https://cognito-idp.eu-west-2.amazonaws.com/eu-west-2_sharedpool',
             },
         });
@@ -235,6 +243,11 @@ describe('BackendStack', () => {
                     }),
                     Match.objectLike({
                         Ref: Match.stringLikeRegexp(
+                            'SsmParameterValueblockbustertheatreauthclientsandroidid',
+                        ),
+                    }),
+                    Match.objectLike({
+                        Ref: Match.stringLikeRegexp(
                             'SsmParameterValueblockbustertheatreauthclientspostmanid',
                         ),
                     }),
@@ -252,6 +265,7 @@ describe('BackendStack', () => {
             envName,
             prodUserPoolId: 'eu-west-2_sharedpool',
             prodUserPoolClientId: 'sharedclientid',
+            prodAndroidClientId: 'androidclientid',
             prodPostmanClientId: 'postmanclientid',
             prodAlexaClientId: 'alexaclientid',
         });
@@ -570,6 +584,7 @@ describe('BackendStack', () => {
 
         template.hasOutput('UserPoolId', {});
         template.hasOutput('UserPoolClientId', {});
+        template.hasOutput('AndroidUserPoolClientId', {});
         template.hasOutput('UserPoolIssuer', {});
     });
 

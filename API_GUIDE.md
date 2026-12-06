@@ -624,7 +624,7 @@ The custom API domain is imported, not created, by CDK. Before deploying dev, pr
 
 ### Shared Cognito and SES resources
 
-Dev imports the existing prod User Pool, backend App Client, and SES email identity; it does not create or modify Cognito pools/clients or an SES identity. The dev JWT authorizer accepts tokens issued to either the backend or the existing Postman app client. As in prod, both clients are accepted on all JWT-protected routes, not only movie administration.
+Dev imports the existing prod User Pool, backend and Android App Clients, and SES email identity; it does not create or modify Cognito pools/clients or an SES identity. The dev JWT authorizer accepts tokens issued to the backend, Android, Postman, or Alexa app clients on all JWT-protected routes, not only movie administration. Deploy the auth stack first so the Android client ID is available in SSM.
 
 The pool and backend client IDs can be provided through CDK context (`prodUserPoolId`, `prodUserPoolClientId`) or environment variables (`PROD_USER_POOL_ID`, `PROD_USER_POOL_CLIENT_ID`). Otherwise the dev template requires `ProdUserPoolId` and `ProdUserPoolClientId` CloudFormation parameters. The deployment workflow retrieves those parameters from the `UserPoolId` and `UserPoolClientId` outputs of the prod stack.
 

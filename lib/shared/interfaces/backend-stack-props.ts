@@ -7,6 +7,7 @@ export interface BackendStackProps extends cdk.StackProps {
     readonly authParameters?: Partial<AuthParameters>;
     readonly prodUserPoolId?: string;
     readonly prodUserPoolClientId?: string;
+    readonly prodAndroidClientId?: string;
     readonly prodPostmanClientId?: string;
     readonly prodAlexaClientId?: string;
 }
