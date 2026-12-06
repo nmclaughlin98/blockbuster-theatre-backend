@@ -110,6 +110,8 @@ Both `BlockbusterTheatreBackendStack-prod` (prod) and `BlockbusterTheatreBackend
 
 The shared pool has separate `bookings.read` resource servers for `https://api.blockbuster-theatre.nml-applications.com` and `https://api-dev.blockbuster-theatre.nml-applications.com`. Alexa account linking should request the corresponding full scope (`<identifier>/bookings.read`) for its target environment. These scopes are not enforced by API Gateway routes; the JWT authorizer validates the token issuer, audience and validity, not the environment-specific scope. The backend client has OAuth disabled and uses direct SRP or admin password authentication.
 
+Native Android apps should sign in directly with the public AWS Cognito Android SDK using SRP (`USER_SRP_AUTH`) in `eu-west-2`. Use the `UserPoolId` and `UserPoolClientId` outputs from `BlockbusterTheatreBackendStack-prod` (equivalently, `UserPoolId` and `BackendClientId` from `BlockbusterTheatreAuthStack`); the backend client has no client secret and is accepted by the API Gateway JWT authorizer. Send the resulting access token to protected routes as `Authorization: Bearer <access-token>`. Do not send the user's password to a backend endpoint.
+
 Before deploying the auth stack, inspect the shared pool for a manually created resource server with the DEV identifier. If present and not already managed by this stack, coordinate with its consumers and remove it in the Cognito console before deployment to avoid an `AlreadyExists` conflict. Removing it can interrupt existing DEV account linking until deployment completes. Preserve the existing PROD resource server, and review `cdk diff BlockbusterTheatreBlockbusterTheatreAuthStack` before deployment.
 
 ### Deployment & CI/CD

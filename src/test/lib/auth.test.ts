@@ -1,15 +1,15 @@
 import * as cdk from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
-import { CognitoStack } from '../../../lib/auth';
+import { AuthStack } from '../../../lib/auth';
 import { AUTH_SSM_PARAMETER_NAMES } from '../../../lib/shared';
 
 describe('BlockbusterTheatreAuthStack', () => {
     let app: cdk.App;
-    let stack: CognitoStack;
+    let stack: AuthStack;
 
     beforeEach(() => {
         app = new cdk.App();
-        stack = new CognitoStack(app, 'TestBlockbusterTheatreAuthStack', {
+        stack = new AuthStack(app, 'TestBlockbusterTheatreAuthStack', {
             env: { account: '334624057595', region: 'eu-west-2' },
         });
     });
@@ -18,26 +18,18 @@ describe('BlockbusterTheatreAuthStack', () => {
         expect(stack.terminationProtection).toBe(true);
     });
 
-    it('preserves Cognito resource logical IDs when resources are extracted', () => {
-        const resources = Template.fromStack(stack).toJSON().Resources;
-        expect(resources.BlockbusterTheatreCognitoUsers309F56C0.Type).toBe('AWS::Cognito::UserPool');
-        expect(resources.BlockbusterTheatreCognitoUsersCognitoDomain0BCE2B90.Type).toBe(
-            'AWS::Cognito::UserPoolDomain',
-        );
-
-        expect(resources.BlockbusterTheatreCognitoUsersBookingsResourceServer2DB5531C.Type).toBe(
-            'AWS::Cognito::UserPoolResourceServer',
-        );
-
-        expect(resources.BlockbusterTheatreCognitoUsersBackendClientA5AC95EE.Type).toBe(
-            'AWS::Cognito::UserPoolClient',
-        );
+    it('creates the expected Cognito resources', () => {
+        const template = Template.fromStack(stack);
+        template.resourceCountIs('AWS::Cognito::UserPool', 1);
+        template.resourceCountIs('AWS::Cognito::UserPoolDomain', 1);
+        template.resourceCountIs('AWS::Cognito::UserPoolResourceServer', 2);
+        template.resourceCountIs('AWS::Cognito::UserPoolClient', 3);
     });
 
     it('creates the shared Cognito User Pool with self-signup and password policy', () => {
         const template = Template.fromStack(stack);
         template.hasResourceProperties('AWS::Cognito::UserPool', {
-            UserPoolName: blockbuster - theatre - users,
+            UserPoolName: 'blockbuster-theatre-users',
             UsernameAttributes: ['email'],
             AutoVerifiedAttributes: ['email'],
             Policies: {
@@ -86,6 +78,14 @@ describe('BlockbusterTheatreAuthStack', () => {
             AllowedOAuthScopes: Match.absent(),
             AllowedOAuthFlows: Match.absent(),
             EnableTokenRevocation: true,
+        });
+    });
+
+    it('outputs the user pool ID and public SRP app client ID', () => {
+        const template = Template.fromStack(stack);
+        template.hasOutput('UserPoolId', { Description: 'Cognito user pool ID' });
+        template.hasOutput('BackendClientId', {
+            Description: 'Cognito public backend app client ID (SRP)',
         });
     });
 

@@ -65,6 +65,18 @@ describe('BackendStack', () => {
         expect(template).toBeDefined();
     });
 
+    it('accepts the public SRP client in the production JWT audience', () => {
+        const template = Template.fromStack(stack);
+        template.hasResourceProperties('AWS::ApiGatewayV2::Authorizer', {
+            Name: 'blockbuster-theatre-prod-CognitoJwtAuthorizer',
+            AuthorizerType: 'JWT',
+            JwtConfiguration: {
+                Audience: ['sharedbackendclientid', 'postmanclientid', 'alexaclientid'],
+                Issuer: 'https://cognito-idp.eu-west-2.amazonaws.com/eu-west-2_sharedpool',
+            },
+        });
+    });
+
     it.each([
         'blockbuster-theatre-prod-checkout-validation-handler',
         'blockbuster-theatre-prod-booking-confirmation-handler',
