@@ -34,6 +34,7 @@ export class BackendStack extends cdk.Stack {
             authParameters: explicitAuthParams,
             prodUserPoolId,
             prodUserPoolClientId,
+            prodAndroidClientId,
             prodPostmanClientId,
             prodAlexaClientId,
             ...stackProps
@@ -49,6 +50,7 @@ export class BackendStack extends cdk.Stack {
             userPoolId: explicitAuthParams?.userPoolId ?? prodUserPoolId,
             userPoolArn: explicitAuthParams?.userPoolArn,
             backendClientId: explicitAuthParams?.backendClientId ?? prodUserPoolClientId,
+            androidClientId: explicitAuthParams?.androidClientId ?? prodAndroidClientId,
             postmanClientId: explicitAuthParams?.postmanClientId ?? prodPostmanClientId,
             alexaClientId: explicitAuthParams?.alexaClientId ?? prodAlexaClientId,
         });
@@ -65,13 +67,14 @@ export class BackendStack extends cdk.Stack {
             this.authParameters.backendClientId,
         );
 
-        // 2. HTTP JWT Authorizer accepting SRP backend client and OAuth clients (Postman, Alexa)
+        // 2. HTTP JWT Authorizer accepting SRP clients and OAuth clients (Postman, Alexa)
         this.jwtAuthorizer = new authorizers.HttpJwtAuthorizer(
             resourceName('blockbuster-theatre-CognitoJwtAuthorizer', envName),
             `https://cognito-idp.${this.region}.amazonaws.com/${this.authParameters.userPoolId}`,
             {
                 jwtAudience: [
                     this.authParameters.backendClientId,
+                    this.authParameters.androidClientId,
                     this.authParameters.postmanClientId,
                     this.authParameters.alexaClientId,
                 ],
@@ -169,6 +172,11 @@ export class BackendStack extends cdk.Stack {
         new cdk.CfnOutput(this, 'UserPoolClientId', {
             value: this.authParameters.backendClientId,
             description: 'Cognito public app client ID for frontend authentication',
+        });
+
+        new cdk.CfnOutput(this, 'AndroidUserPoolClientId', {
+            value: this.authParameters.androidClientId,
+            description: 'Cognito public Android app client ID for native authentication',
         });
 
         new cdk.CfnOutput(this, 'UserPoolIssuer', {

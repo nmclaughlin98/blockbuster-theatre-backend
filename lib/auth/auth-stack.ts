@@ -9,6 +9,7 @@ export class AuthStack extends cdk.Stack {
     public readonly userPool: cognito.UserPool;
     public readonly userPoolDomain: cognito.UserPoolDomain;
     public readonly backendClient: cognito.UserPoolClient;
+    public readonly androidClient: cognito.UserPoolClient;
     public readonly postmanClient: cognito.UserPoolClient;
     public readonly alexaClient: cognito.UserPoolClient;
     public readonly resourceServer: cognito.UserPoolResourceServer;
@@ -94,7 +95,21 @@ export class AuthStack extends cdk.Stack {
             refreshTokenRotationGracePeriod: cdk.Duration.seconds(30),
         });
 
-        // 7. Alexa App Client (OAuth Authorization Code Grant with custom 'bookings.read' scope)
+        // 7. Android App Client (public SRP authentication)
+        this.androidClient = this.userPool.addClient('AndroidAppClient', {
+            userPoolClientName: 'blockbuster-theatre-android',
+            generateSecret: false,
+            authFlows: { userSrp: true },
+            disableOAuth: true,
+            preventUserExistenceErrors: true,
+            enableTokenRevocation: true,
+            accessTokenValidity: cdk.Duration.minutes(60),
+            idTokenValidity: cdk.Duration.minutes(60),
+            refreshTokenValidity: cdk.Duration.days(30),
+            refreshTokenRotationGracePeriod: cdk.Duration.seconds(30),
+        });
+
+        // 8. Alexa App Client (OAuth Authorization Code Grant with custom 'bookings.read' scope)
         this.alexaClient = this.userPool.addClient('AlexaAppClient', {
             userPoolClientName: 'alexa-skill-client',
             generateSecret: false,
@@ -118,11 +133,12 @@ export class AuthStack extends cdk.Stack {
             },
         });
 
-        // 8. SSM Parameter Store exports under consistent namespace
+        // 9. SSM Parameter Store exports under consistent namespace
         AuthSsmHelper.writeAuthParameters(this, {
             userPoolId: this.userPool.userPoolId,
             userPoolArn: this.userPool.userPoolArn,
             backendClientId: this.backendClient.userPoolClientId,
+            androidClientId: this.androidClient.userPoolClientId,
             postmanClientId: this.postmanClient.userPoolClientId,
             alexaClientId: this.alexaClient.userPoolClientId,
         });
@@ -141,6 +157,11 @@ export class AuthStack extends cdk.Stack {
         new cdk.CfnOutput(this, 'BackendClientId', {
             value: this.backendClient.userPoolClientId,
             description: 'Cognito public backend app client ID (SRP)',
+        });
+
+        new cdk.CfnOutput(this, 'AndroidClientId', {
+            value: this.androidClient.userPoolClientId,
+            description: 'Cognito public Android app client ID (SRP)',
         });
 
         new cdk.CfnOutput(this, 'PostmanClientId', {

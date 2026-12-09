@@ -7,6 +7,7 @@ export const AUTH_SSM_PARAMETER_NAMES = {
     USER_POOL_ID: '/blockbuster-theatre/auth/user-pool-id',
     USER_POOL_ARN: '/blockbuster-theatre/auth/user-pool-arn',
     BACKEND_CLIENT_ID: '/blockbuster-theatre/auth/clients/backend-id',
+    ANDROID_CLIENT_ID: '/blockbuster-theatre/auth/clients/android-id',
     POSTMAN_CLIENT_ID: '/blockbuster-theatre/auth/clients/postman-id',
     ALEXA_CLIENT_ID: '/blockbuster-theatre/auth/clients/alexa-id',
 } as const;
@@ -29,6 +30,12 @@ export class AuthSsmHelper {
             parameterName: AUTH_SSM_PARAMETER_NAMES.BACKEND_CLIENT_ID,
             stringValue: props.backendClientId,
             description: 'Shared Cognito Backend Client ID (SRP)',
+        });
+
+        new ssm.StringParameter(scope, 'AuthAndroidClientIdParameter', {
+            parameterName: AUTH_SSM_PARAMETER_NAMES.ANDROID_CLIENT_ID,
+            stringValue: props.androidClientId,
+            description: 'Shared Cognito Android App Client ID (SRP)',
         });
 
         new ssm.StringParameter(scope, 'AuthPostmanClientIdParameter', {
@@ -57,6 +64,12 @@ export class AuthSsmHelper {
                 ssm.StringParameter.valueForStringParameter(
                     scope,
                     AUTH_SSM_PARAMETER_NAMES.BACKEND_CLIENT_ID,
+                ),
+            androidClientId:
+                overrides?.androidClientId ??
+                ssm.StringParameter.valueForStringParameter(
+                    scope,
+                    AUTH_SSM_PARAMETER_NAMES.ANDROID_CLIENT_ID,
                 ),
             postmanClientId:
                 overrides?.postmanClientId ??
