@@ -29,6 +29,7 @@ on:
                 options:
                     - dev
                     - prod
+                    - both
             build_number:
                 description: 'Build run number (or "latest")'
                 required: true
@@ -124,19 +125,30 @@ jobs:
                   TARGET_STACK: ${{ inputs.target_stack || 'backend' }}
                   TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
               run: |
-                  PARAMETERS=()
-                  if [ "$TARGET_STACK" != "auth" ]; then
-                    if [[ ! "$TMDB_API_KEY" =~ [^[:space:]] ]]; then
-                      echo "TMDB_API_KEY must be configured as a non-empty repository secret."
-                      exit 1
-                    fi
-                    PARAMETERS=(--parameters "BlockbusterTheatreBackendStack-${TARGET_ENV}:TmdbApiKey=$TMDB_API_KEY")
+                  if [ "$TARGET_STACK" != "auth" ] && [[ ! "$TMDB_API_KEY" =~ [^[:space:]] ]]; then
+                    echo "TMDB_API_KEY must be configured as a non-empty repository secret."
+                    exit 1
                   fi
-                  if [ "$TARGET_STACK" = "both" ] || [ "$TARGET_STACK" = "all" ]; then
-                    npx aws-cdk deploy --app "cdk-out/${TARGET_ENV}" --all --context env="$TARGET_ENV" --require-approval never "${PARAMETERS[@]}"
-                  elif [ "$TARGET_STACK" = "auth" ]; then
-                    npx aws-cdk deploy --app "cdk-out/${TARGET_ENV}" "BlockbusterTheatreAuthStack" --context env="$TARGET_ENV" --require-approval never
+
+                  if [ "$TARGET_ENV" = "both" ] || [ "$TARGET_ENV" = "all" ]; then
+                    ENVS=("dev" "prod")
                   else
-                    npx aws-cdk deploy --app "cdk-out/${TARGET_ENV}" "BlockbusterTheatreBackendStack-${TARGET_ENV}" --context env="$TARGET_ENV" --require-approval never "${PARAMETERS[@]}"
+                    ENVS=("$TARGET_ENV")
                   fi
-                  echo "Deployment of $TARGET_STACK stack for $TARGET_ENV environment completed."
+
+                  for ENV in "${ENVS[@]}"; do
+                    echo "=== Deploying $TARGET_STACK stack for $ENV environment ==="
+                    PARAMETERS=()
+                    if [ "$TARGET_STACK" != "auth" ]; then
+                      PARAMETERS=(--parameters "BlockbusterTheatreBackendStack-${ENV}:TmdbApiKey=$TMDB_API_KEY")
+                    fi
+
+                    if [ "$TARGET_STACK" = "both" ] || [ "$TARGET_STACK" = "all" ]; then
+                      npx aws-cdk deploy --app "cdk-out/${ENV}" --all --context env="$ENV" --require-approval never "${PARAMETERS[@]}"
+                    elif [ "$TARGET_STACK" = "auth" ]; then
+                      npx aws-cdk deploy --app "cdk-out/${ENV}" "BlockbusterTheatreAuthStack" --context env="$ENV" --require-approval never
+                    else
+                      npx aws-cdk deploy --app "cdk-out/${ENV}" "BlockbusterTheatreBackendStack-${ENV}" --context env="$ENV" --require-approval never "${PARAMETERS[@]}"
+                    fi
+                    echo "Deployment of $TARGET_STACK stack for $ENV environment completed."
+                  done
