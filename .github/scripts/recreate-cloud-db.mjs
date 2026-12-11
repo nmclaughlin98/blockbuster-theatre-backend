@@ -130,13 +130,13 @@ async function fetchTmdbList(listId, apiKey) {
 
     return {
         collectionId: String(firstPage.id ?? listId),
-        collectionName: String(firstPage.name || `Collection ${listId}`),
+        name: String(firstPage.name || `Collection ${listId}`),
         description: typeof firstPage.description === 'string' ? firstPage.description : '',
         posterUrl:
             typeof firstPage.poster_path === 'string' && firstPage.poster_path
                 ? `https://image.tmdb.org/t/p/w500${firstPage.poster_path}`
                 : '',
-        heroImageUrl:
+        backdropUrl:
             typeof firstPage.backdrop_path === 'string' && firstPage.backdrop_path
                 ? `https://image.tmdb.org/t/p/w1280${firstPage.backdrop_path}`
                 : '',
@@ -175,7 +175,14 @@ function mapTmdbToMovieRecord(tmdb) {
         ? tmdb.genres.map((g) => String(g.name || '')).filter(Boolean)
         : ['Drama'];
 
-    const director = tmdb.credits?.crew?.find((c) => c.job === 'Director')?.name || 'Unknown';
+    const director =
+        (tmdb.credits?.crew ?? [])
+            .filter((member) => member.job === 'Director' && typeof member.name === 'string')
+            .map((member) => member.name.trim())
+            .filter(Boolean)
+            .sort((a, b) => a.localeCompare(b))
+            .slice(0, 3)
+            .join(', ') || 'Unknown';
     const starring = (tmdb.credits?.cast ?? [])
         .slice(0, 5)
         .map((c) => String(c.name || ''))
@@ -327,7 +334,7 @@ async function main() {
             const collection = await fetchTmdbList(listId, tmdbApiKey);
             collections.push(collection);
             console.log(
-                `  ✓ ${collection.collectionName} (${collection.collectionId}) — ${collection.movieIds.length} movies`,
+                `  ✓ ${collection.name} (${collection.collectionId}) — ${collection.movieIds.length} movies`,
             );
         }
     }
