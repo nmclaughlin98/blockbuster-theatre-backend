@@ -447,6 +447,7 @@ describe('BackendStack', () => {
 
         expect(api?.Properties.CorsConfiguration.AllowOrigins).toEqual([
             'https://blockbuster-theatre.nml-applications.com',
+            'https://blockbuster-theatre.dev.nml-applications.com',
             'http://192.168.86.23:5173',
             'http://localhost:3000',
             'http://localhost:4173',
