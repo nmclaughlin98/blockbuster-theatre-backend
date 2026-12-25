@@ -194,7 +194,7 @@ function parseSelection(value: unknown): {
     ) {
         throw new PricingServiceError(
             400,
-            'showtime.day must be a weekday name, showtime.time must use HH:mm, and showtime.screen must be 1-5 when supplied.',
+            'showtime.day must be a weekday name, showtime.time must use HH:mm, and showtime.screen must be 1-8 when supplied.',
         );
     }
 
