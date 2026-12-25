@@ -3,7 +3,7 @@ export interface ScreenedShowtime {
     showtimeId?: string;
     /** Calendar date of this screening, YYYY-MM-DD. */
     date?: string;
-    screen: '1' | '2' | '3' | '4' | '5';
+    screen: '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8';
     time: string;
 }
 
