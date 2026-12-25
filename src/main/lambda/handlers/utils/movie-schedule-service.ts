@@ -120,17 +120,6 @@ function hasConflict(
     });
 }
 
-function sameScreening(
-    record: Record<string, unknown>,
-    candidate: { movieId: string; screen: string; time: string },
-): boolean {
-    return (
-        record.movieId === candidate.movieId &&
-        record.screen === candidate.screen &&
-        record.time === candidate.time
-    );
-}
-
 function dateDay(date: string): string {
     return DAYS[new Date(`${date}T00:00:00.000Z`).getUTCDay()];
 }
@@ -264,7 +253,6 @@ function isScheduleRecord(value: DdbRecord): value is DdbRecord & {
 }
 
 async function scheduleDate(date: string, movies: MovieRecord[]): Promise<Array<Record<string, unknown>>> {
-    const tableName = requiredTableName('SHOWTIME_REGISTRY_TABLE_NAME');
     const today = todayInTheatre();
     const nowTime = theatreTime();
     const movieById = new Map(movies.map((movie) => [movie.tmdbId, movie]));
@@ -513,7 +501,10 @@ export async function maintainRollingSchedule(
     };
 }
 
-export async function getMovieShowtimes(movie: MovieRecord, requestedDate?: string): Promise<MovieShowtimes> {
+export async function getMovieShowtimesForMovies(
+    movies: MovieRecord[],
+    requestedDate?: string,
+): Promise<Map<string, MovieShowtimes>> {
     const today = todayInTheatre();
     const dates = requestedDate === undefined ? getWindowDates(today) : [parseDate(requestedDate)];
 
@@ -521,24 +512,31 @@ export async function getMovieShowtimes(movie: MovieRecord, requestedDate?: stri
         throw new MovieScheduleError(400, 'date must not be in the past.');
     }
 
-    const scheduledDates = dates.filter((date) => isMovieScheduleDateAllowed(movie, date, today));
+    const moviesById = new Map(movies.map((movie) => [movie.tmdbId, movie]));
+    const result = new Map<string, MovieShowtimes>();
+
+    for (const movie of movies) result.set(movie.tmdbId, {});
+
+    const scheduledDates = dates.filter((date) =>
+        movies.some((movie) => isMovieScheduleDateAllowed(movie, date, today)),
+    );
+
     const recordsByDate = await Promise.all(scheduledDates.map(listShowtimesForDate));
 
-    const result: MovieShowtimes = {};
-
     for (const [index, date] of scheduledDates.entries()) {
-        const records = recordsByDate[index]
-            .filter(isScheduleRecord)
-            .filter(
-                (record) =>
-                    record.movieId === movie.tmdbId &&
-                    record.status !== 'CANCELLED' &&
-                    record.status !== 'CLOSING',
-            );
+        for (const record of recordsByDate[index]) {
+            if (!isScheduleRecord(record) || record.status === 'CANCELLED' || record.status === 'CLOSING') {
+                continue;
+            }
 
-        const day = dateDay(date);
+            const movie = moviesById.get(record.movieId);
+            const movieShowtimes = result.get(record.movieId);
 
-        for (const record of records) {
+            if (!movie || !movieShowtimes || !isMovieScheduleDateAllowed(movie, date, today)) {
+                continue;
+            }
+
+            const day = dateDay(date);
             const screening: ScreenedShowtime = {
                 showtimeId: record.showtimeId,
                 date,
@@ -546,18 +544,26 @@ export async function getMovieShowtimes(movie: MovieRecord, requestedDate?: stri
                 time: record.time,
             };
 
-            (result[day] ??= []).push(screening);
+            (movieShowtimes[day] ??= []).push(screening);
         }
     }
 
-    for (const screenings of Object.values(result)) {
-        screenings.sort(
-            (left, right) =>
-                (left.date ?? '').localeCompare(right.date ?? '') || left.time.localeCompare(right.time),
-        );
+    for (const movieShowtimes of result.values()) {
+        for (const screenings of Object.values(movieShowtimes)) {
+            screenings.sort(
+                (left, right) =>
+                    (left.date ?? '').localeCompare(right.date ?? '') || left.time.localeCompare(right.time),
+            );
+        }
     }
 
     return result;
+}
+
+export async function getMovieShowtimes(movie: MovieRecord, requestedDate?: string): Promise<MovieShowtimes> {
+    const showtimes = await getMovieShowtimesForMovies([movie], requestedDate);
+
+    return showtimes.get(movie.tmdbId) ?? {};
 }
 
 async function assertNoBookings(showtimeId: string): Promise<void> {
@@ -634,8 +640,8 @@ function parseScreening(
         throw new MovieScheduleError(400, 'date must use YYYY-MM-DD format.');
     }
 
-    if ((!partial || screen !== undefined) && (typeof screen !== 'string' || !/^[1-5]$/.test(screen))) {
-        throw new MovieScheduleError(400, 'screen must be from 1 to 5.');
+    if ((!partial || screen !== undefined) && (typeof screen !== 'string' || !/^[1-8]$/.test(screen))) {
+        throw new MovieScheduleError(400, 'screen must be from 1 to 8.');
     }
 
     if ((!partial || time !== undefined) && (typeof time !== 'string' || !TIME_PATTERN.test(time))) {

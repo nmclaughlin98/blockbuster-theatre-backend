@@ -10,6 +10,7 @@ import { mockClient } from 'aws-sdk-client-mock';
 
 process.env.TABLE_NAME = 'test-movies';
 process.env.COLLECTIONS_TABLE_NAME = 'test-collections';
+process.env.SHOWTIME_REGISTRY_TABLE_NAME = 'test-showtime-registry';
 process.env.TMDB_API_KEY = 'test-token';
 process.env.TMDB_TIMEOUT_MS = '1000';
 process.env.TMDB_RETRIES = '2';
@@ -78,7 +79,6 @@ function movie(tmdbId: string) {
         synopsis: 'Synopsis',
         tagline: '',
         trailer: '',
-        showtimes: {},
     };
 }
 

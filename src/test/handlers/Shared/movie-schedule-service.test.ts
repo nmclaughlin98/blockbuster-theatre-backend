@@ -10,10 +10,14 @@ import { mockClient } from 'aws-sdk-client-mock';
 import {
     cancelManualShowtime,
     createManualShowtime,
+    getMovieShowtimesForMovies,
     maintainRollingSchedule,
 } from '../../../main/lambda/handlers/utils/movie-schedule-service';
 import { todayInTheatre } from '../../../main/lambda/handlers/utils/movie-lifecycle';
-import { generateShowtimes } from '../../../main/lambda/handlers/utils/showtime-schedule';
+import {
+    generateShowtimes,
+    randomScreenForShowtime,
+} from '../../../main/lambda/handlers/utils/showtime-schedule';
 import type { MovieRecord } from '../../../lib/interfaces';
 
 process.env.TABLE_NAME = 'test-movies';
@@ -108,10 +112,24 @@ describe('movie schedule service', () => {
         ddbMock.on(UpdateCommand).resolves({});
     });
 
+    it('generates only supported cinema screens', () => {
+        const screens = Array.from({ length: 1_000 }, (_, index) =>
+            randomScreenForShowtime(`movie-${index}`),
+        );
+
+        expect(screens.every((screen) => ['1', '2', '3', '4', '5', '6', '7', '8'].includes(screen))).toBe(
+            true,
+        );
+    });
+
     it('maintains at most four non-overlapping showings and keeps their IDs stable', async () => {
         const date = nextScheduledDate();
         const first = await maintainRollingSchedule({ dates: [date] });
         const firstDay = first.recordsByDate.get(date) ?? [];
+
+        expect(
+            firstDay.every((record) => ['1', '2', '3', '4', '5', '6', '7', '8'].includes(String(record.screen))),
+        ).toBe(true);
 
         expect(firstDay.length).toBeLessThanOrEqual(4);
         expect(firstDay.every((record) => record.source === 'GENERATED' && record.status === 'ACTIVE')).toBe(
@@ -156,6 +174,30 @@ describe('movie schedule service', () => {
         expect(ddbMock.commandCalls(TransactWriteCommand)).toHaveLength(0);
     });
 
+    it('projects only registry screenings, ignoring legacy movie showtimes', async () => {
+        const date = nextScheduledDate();
+        const day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][
+            new Date(`${date}T00:00:00.000Z`).getUTCDay()
+        ];
+
+        const showtime = await createManualShowtime(movie.tmdbId, {
+            date,
+            screen: '8',
+            time: '22:00',
+        });
+
+        const movieWithLegacyShowtimes = {
+            ...movie,
+            showtimes: { [day]: [{ screen: '1', time: '11:30' }] },
+        };
+
+        const result = await getMovieShowtimesForMovies([movieWithLegacyShowtimes], date);
+
+        expect(result.get(movie.tmdbId)).toEqual({
+            [day]: [{ showtimeId: showtime.showtimeId, date, screen: '8', time: '22:00' }],
+        });
+    });
+
     it('refuses to cancel a screening while seat locks are active', async () => {
         const date = new Date(`${today}T00:00:00.000Z`);
         date.setUTCDate(date.getUTCDate() + 10);
@@ -176,5 +218,60 @@ describe('movie schedule service', () => {
         expect(
             ddbMock.commandCalls(UpdateCommand).map((call) => call.args[0].input.UpdateExpression),
         ).toContain('SET #status = :closing');
+    });
+
+    it('sets registry TTL to 45 minutes after the theatre-local showtime start', async () => {
+        const dateValue = new Date(`${today}T00:00:00.000Z`);
+        dateValue.setUTCDate(dateValue.getUTCDate() + 10);
+        const date = dateValue.toISOString().slice(0, 10);
+
+        await createManualShowtime(movie.tmdbId, {
+            date,
+            screen: '5',
+            time: '22:00',
+        });
+
+        const puts =
+            ddbMock
+                .commandCalls(TransactWriteCommand)[0]
+                .args[0].input.TransactItems?.flatMap((action) => (action.Put ? [action.Put.Item] : [])) ??
+            [];
+
+        const localStartAsUtc = Date.UTC(
+            Number(date.slice(0, 4)),
+            Number(date.slice(5, 7)) - 1,
+            Number(date.slice(8, 10)),
+            22,
+        );
+
+        const theatreTimeParts = Object.fromEntries(
+            new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Europe/London',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hourCycle: 'h23',
+            })
+                .formatToParts(new Date(localStartAsUtc))
+                .map(({ type, value }) => [type, value]),
+        );
+
+        const theatreTimeAsUtc = Date.UTC(
+            Number(theatreTimeParts.year),
+            Number(theatreTimeParts.month) - 1,
+            Number(theatreTimeParts.day),
+            Number(theatreTimeParts.hour),
+            Number(theatreTimeParts.minute),
+            Number(theatreTimeParts.second),
+        );
+
+        const expectedExpiresAt =
+            Math.floor((localStartAsUtc - (theatreTimeAsUtc - localStartAsUtc)) / 1000) + 45 * 60;
+
+        expect(puts).toHaveLength(2);
+        expect(puts.map((item) => item.expiresAt)).toEqual([expectedExpiresAt, expectedExpiresAt]);
     });
 });

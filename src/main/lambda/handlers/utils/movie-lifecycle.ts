@@ -1,12 +1,9 @@
 import type { MovieRecord } from '../../../../lib/interfaces';
 import type { MovieLifecycleStatus } from '../../../../lib/interfaces/movie-summary';
-import type { MovieShowtimes } from '../../../../lib/interfaces';
 
 export function dateOnly(value: string): string {
     return value.slice(0, 10);
 }
-
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 export function todayInTheatre(now = new Date()): string {
     return new Intl.DateTimeFormat('en-CA', {
@@ -33,30 +30,6 @@ export function isMovieScheduleDateAllowed(
         (movie.runEndDate === undefined || date <= movie.runEndDate) &&
         (date >= releaseDate || movie.preSalesEligible === true)
     );
-}
-
-export function hasUpcomingTemplateScreenings(
-    movie: MovieRecord,
-    schedule: MovieShowtimes,
-    today = todayInTheatre(),
-): boolean {
-    const finalDate = new Date(`${today}T00:00:00.000Z`);
-    const daysUntilSunday = (7 - finalDate.getUTCDay()) % 7;
-    finalDate.setUTCDate(finalDate.getUTCDate() + daysUntilSunday + 5);
-    const date = new Date(`${today}T00:00:00.000Z`);
-
-    while (date <= finalDate) {
-        const dateString = date.toISOString().slice(0, 10);
-        const day = DAYS[date.getUTCDay()];
-
-        if (isMovieScheduleDateAllowed(movie, dateString, today) && (schedule[day]?.length ?? 0) > 0) {
-            return true;
-        }
-
-        date.setUTCDate(date.getUTCDate() + 1);
-    }
-
-    return false;
 }
 
 export function movieLifecycleStatus(

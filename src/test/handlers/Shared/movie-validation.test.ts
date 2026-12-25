@@ -73,7 +73,9 @@ describe('movie payload validation', () => {
 
     it('validates screen and showtime shapes', () => {
         expect(isScreenedShowtime({ screen: '1', time: '11:00' })).toBe(true);
-        expect(isScreenedShowtime({ screen: '6', time: '11:00' })).toBe(false);
+        expect(isScreenedShowtime({ screen: '6', time: '11:00' })).toBe(true);
+        expect(isScreenedShowtime({ screen: '8', time: '11:00' })).toBe(true);
+        expect(isScreenedShowtime({ screen: '9', time: '11:00' })).toBe(false);
         expect(isScreenedShowtime({ screen: '1', time: '25:00' })).toBe(false);
         expect(isMovieShowtimes({ Monday: [{ screen: '1', time: '11:00' }] })).toBe(true);
         expect(isMovieShowtimes({ Monday: '11:00' })).toBe(false);

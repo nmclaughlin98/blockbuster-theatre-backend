@@ -3,6 +3,7 @@ import { DynamoDBDocumentClient, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { mockClient } from 'aws-sdk-client-mock';
 
 process.env.TABLE_NAME = 'test-movies-table';
+process.env.SHOWTIME_REGISTRY_TABLE_NAME = 'test-showtime-registry';
 
 const ddbMock = mockClient(DynamoDBDocumentClient);
 let handler: (event: APIGatewayProxyEventV2) => Promise<APIGatewayProxyResultV2>;
@@ -29,7 +30,6 @@ const movieRecord = {
     director: 'Director Name',
     synopsis: 'A short description.',
     trailer: 'https://www.youtube-nocookie.com/embed/example',
-    showtimes: {},
     GSI1PK: 'MOVIE',
     GSI1SK: '2026-09-25#456',
 };
@@ -73,10 +73,15 @@ describe('Featured movie endpoints', () => {
             GSI1SK: '2026-09-25#456',
         };
 
-        ddbMock.on(QueryCommand).resolves({
-            Items: [movieRecord],
-            LastEvaluatedKey: lastEvaluatedKey,
-        });
+        ddbMock
+            .on(QueryCommand)
+            .callsFake((input) =>
+                Promise.resolve(
+                    input.TableName === 'test-showtime-registry'
+                        ? { Items: [] }
+                        : { Items: [movieRecord], LastEvaluatedKey: lastEvaluatedKey },
+                ),
+            );
 
         const result = await handler(createEvent('GET /movies/newest', { limit: '12' }));
 
@@ -139,10 +144,16 @@ describe('Featured movie endpoints', () => {
             score: 8.4,
         };
 
-        ddbMock.on(QueryCommand).resolves({
-            Items: [movieRecord, { ...movieRecord, tmdbId: '789', score: 7.5 }],
-            LastEvaluatedKey: lastEvaluatedKey,
-        });
+        ddbMock.on(QueryCommand).callsFake((input) =>
+            Promise.resolve(
+                input.TableName === 'test-showtime-registry'
+                    ? { Items: [] }
+                    : {
+                          Items: [movieRecord, { ...movieRecord, tmdbId: '789', score: 7.5 }],
+                          LastEvaluatedKey: lastEvaluatedKey,
+                      },
+            ),
+        );
 
         const result = await handler(createEvent('GET /movies/top-picks'));
 

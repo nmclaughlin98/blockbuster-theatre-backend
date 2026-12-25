@@ -208,7 +208,7 @@ describe('add movies utilities', () => {
                     still: 'https://image.tmdb.org/t/p/w1280/backdrop.jpg',
                 };
 
-                expect(projectMovieSummary(movie)).toMatchObject({
+                expect(await projectMovieSummary(movie)).toMatchObject({
                     poster: 'https://image.tmdb.org/t/p/original/poster.jpg',
                     still: 'https://image.tmdb.org/t/p/original/backdrop.jpg',
                 });

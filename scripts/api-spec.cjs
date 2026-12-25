@@ -646,14 +646,28 @@ const paths = {
 function createSpec(environment) {
     if (!['prod', 'dev'].includes(environment)) throw new Error('Environment must be prod or dev.');
 
+    const requestTypes = new Set();
+
     for (const [path, methods] of Object.entries(paths)) {
         for (const [method, operation] of Object.entries(methods)) {
+            const requestType = method.toUpperCase();
+            requestTypes.add(requestType);
+            operation.tags = [requestType];
             operation.operationId = `${method}_${path
                 .replace(/[{}]/g, '')
                 .replace(/[^a-zA-Z0-9]+/g, '_')
                 .replace(/^_|_$/g, '')}`;
         }
     }
+
+    const requestTypeOrder = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'];
+    const tags = [...requestTypes]
+        .sort(
+            (left, right) =>
+                requestTypeOrder.indexOf(left) - requestTypeOrder.indexOf(right) ||
+                left.localeCompare(right),
+        )
+        .map((name) => ({ name, description: `${name} requests` }));
 
     return {
         openapi: '3.0.3',
@@ -668,6 +682,7 @@ function createSpec(environment) {
                 url: `https://api${environment === 'dev' ? '-dev' : ''}.blockbuster-theatre.nml-applications.com`,
             },
         ],
+        tags,
         paths,
         components: {
             securitySchemes: {

@@ -373,6 +373,10 @@ describe('BackendStack', () => {
             TableName: 'blockbuster-theatre-prod-showtime-registry',
             BillingMode: 'PAY_PER_REQUEST',
             KeySchema: [{ AttributeName: 'registryKey', KeyType: 'HASH' }],
+            TimeToLiveSpecification: {
+                AttributeName: 'expiresAt',
+                Enabled: true,
+            },
         });
 
         template.hasResourceProperties('AWS::DynamoDB::Table', {
