@@ -37,7 +37,8 @@ export class PricingServiceError extends Error {
 }
 
 function isScreen(value: unknown): value is ScreenedShowtime['screen'] {
-    return value === '1' || value === '2' || value === '3' || value === '4' || value === '5';
+    return value === '1' || value === '2' || value === '3' || value === '4' || value === '5'
+        || value === '6' || value === '7' || value === '8';
 }
 
 export interface ShowtimeSelection {
@@ -193,7 +194,7 @@ function parseSelection(value: unknown): {
     ) {
         throw new PricingServiceError(
             400,
-            'showtime.day must be a weekday name, showtime.time must use HH:mm, and showtime.screen must be 1-5 when supplied.',
+            'showtime.day must be a weekday name, showtime.time must use HH:mm, and showtime.screen must be 1-8 when supplied.',
         );
     }
 
