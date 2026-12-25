@@ -177,4 +177,58 @@ describe('movie schedule service', () => {
             ddbMock.commandCalls(UpdateCommand).map((call) => call.args[0].input.UpdateExpression),
         ).toContain('SET #status = :closing');
     });
+
+    it('sets registry TTL to 45 minutes after the theatre-local showtime start', async () => {
+        const dateValue = new Date(`${today}T00:00:00.000Z`);
+        dateValue.setUTCDate(dateValue.getUTCDate() + 10);
+        const date = dateValue.toISOString().slice(0, 10);
+
+        await createManualShowtime(movie.tmdbId, {
+            date,
+            screen: '5',
+            time: '22:00',
+        });
+
+        const puts =
+            ddbMock.commandCalls(TransactWriteCommand)[0].args[0].input.TransactItems?.flatMap(
+                (action) => (action.Put ? [action.Put.Item] : []),
+            ) ?? [];
+
+        const localStartAsUtc = Date.UTC(
+            Number(date.slice(0, 4)),
+            Number(date.slice(5, 7)) - 1,
+            Number(date.slice(8, 10)),
+            22,
+        );
+
+        const theatreTimeParts = Object.fromEntries(
+            new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Europe/London',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hourCycle: 'h23',
+            })
+                .formatToParts(new Date(localStartAsUtc))
+                .map(({ type, value }) => [type, value]),
+        );
+
+        const theatreTimeAsUtc = Date.UTC(
+            Number(theatreTimeParts.year),
+            Number(theatreTimeParts.month) - 1,
+            Number(theatreTimeParts.day),
+            Number(theatreTimeParts.hour),
+            Number(theatreTimeParts.minute),
+            Number(theatreTimeParts.second),
+        );
+
+        const expectedExpiresAt =
+            Math.floor((localStartAsUtc - (theatreTimeAsUtc - localStartAsUtc)) / 1000) + 45 * 60;
+
+        expect(puts).toHaveLength(2);
+        expect(puts.map((item) => item.expiresAt)).toEqual([expectedExpiresAt, expectedExpiresAt]);
+    });
 });

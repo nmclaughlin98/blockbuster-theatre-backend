@@ -125,6 +125,7 @@ export class DatabaseConstruct extends Construct {
             tableName: tableName('blockbuster-theatre-showtime-registry'),
             partitionKey: { name: 'registryKey', type: dynamodb.AttributeType.STRING },
             billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+            timeToLiveAttribute: 'expiresAt',
             removalPolicy,
         });
 

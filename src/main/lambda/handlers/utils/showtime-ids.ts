@@ -12,6 +12,18 @@ import type { MovieShowtimes, ScreenedShowtime } from '../../../../lib/interface
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 const SHOWTIME_ID_PATTERN = /^(\d{6})_(\d{4}-\d{2}-\d{2})_((?:[01]\d|2[0-3])[0-5]\d)$/;
+const SHOWTIME_EXPIRY_MINUTES = 45;
+const THEATRE_TIME_FORMATTER = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+});
+
 const docClient = DynamoDBDocumentClient.from(createDynamoDBClient());
 
 export interface ShowtimeIdentity {
@@ -82,6 +94,31 @@ function weekdayForDate(date: string): (typeof DAYS)[number] {
     const weekday = new Date(`${date}T00:00:00.000Z`).getUTCDay();
 
     return DAYS[(weekday + 6) % 7];
+}
+
+function showtimeExpiresAt(date: string, time: string): number {
+    const [year, month, day] = date.split('-').map(Number);
+    const [hour, minute] = time.split(':').map(Number);
+    const localDateTimeAsUtc = Date.UTC(year, month - 1, day, hour, minute);
+    const theatreParts = Object.fromEntries(
+        THEATRE_TIME_FORMATTER.formatToParts(new Date(localDateTimeAsUtc)).map(({ type, value }) => [
+            type,
+            value,
+        ]),
+    );
+
+    const theatreTimeAsUtc = Date.UTC(
+        Number(theatreParts.year),
+        Number(theatreParts.month) - 1,
+        Number(theatreParts.day),
+        Number(theatreParts.hour),
+        Number(theatreParts.minute),
+        Number(theatreParts.second),
+    );
+
+    const utcOffset = theatreTimeAsUtc - localDateTimeAsUtc;
+
+    return Math.floor((localDateTimeAsUtc - utcOffset) / 1000) + SHOWTIME_EXPIRY_MINUTES * 60;
 }
 
 function nextOccurrenceDate(day: string): string {
@@ -167,6 +204,7 @@ export async function createShowtimeId(
     }
 
     const key = scheduleKey(movieId, date, showtime.screen, showtime.time);
+    const expiresAt = showtimeExpiresAt(date, showtime.time);
     const existing = await getRegistryItem(key);
 
     if (existing) {
@@ -177,6 +215,16 @@ export async function createShowtimeId(
         ) {
             throw new Error('DynamoDB returned an invalid showtime schedule mapping.');
         }
+
+        await docClient.send(
+            new UpdateCommand({
+                TableName: registryTableName(),
+                Key: { registryKey: key },
+                UpdateExpression: 'SET #expiresAt = :expiresAt',
+                ExpressionAttributeNames: { '#expiresAt': 'expiresAt' },
+                ExpressionAttributeValues: { ':expiresAt': expiresAt },
+            }),
+        );
 
         await ensureShowtimeRecord(existing.showtimeId, { movieId, date, day, ...showtime }, options);
 
@@ -209,6 +257,7 @@ export async function createShowtimeId(
                                     date,
                                     screen: showtime.screen,
                                     time: showtime.time,
+                                    expiresAt,
                                 },
                                 ConditionExpression: 'attribute_not_exists(registryKey)',
                             },
@@ -225,6 +274,7 @@ export async function createShowtimeId(
                                     source: options.source ?? 'GENERATED',
                                     status: 'ACTIVE',
                                     runtime: options.runtime ?? 120,
+                                    expiresAt,
                                 },
                                 ConditionExpression: 'attribute_not_exists(registryKey)',
                             },
@@ -286,6 +336,7 @@ async function ensureShowtimeRecord(
                 '#status = if_not_exists(#status, :active)',
                 '#runtime = if_not_exists(#runtime, :runtime)',
                 '#source = :source',
+                '#expiresAt = if_not_exists(#expiresAt, :expiresAt)',
             ].join(', '),
             ExpressionAttributeNames: {
                 '#movieId': 'movieId',
@@ -298,6 +349,7 @@ async function ensureShowtimeRecord(
                 '#status': 'status',
                 '#runtime': 'runtime',
                 '#source': 'source',
+                '#expiresAt': 'expiresAt',
             },
             ExpressionAttributeValues: {
                 ':movieId': identity.movieId,
@@ -313,6 +365,7 @@ async function ensureShowtimeRecord(
                     options.source === 'MANUAL' || options.source === 'OFFER'
                         ? options.source
                         : (item.source ?? 'GENERATED'),
+                ':expiresAt': showtimeExpiresAt(identity.date, identity.time),
             },
         }),
     );
