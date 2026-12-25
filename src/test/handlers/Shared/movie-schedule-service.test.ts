@@ -10,6 +10,7 @@ import { mockClient } from 'aws-sdk-client-mock';
 import {
     cancelManualShowtime,
     createManualShowtime,
+    getMovieShowtimesForMovies,
     maintainRollingSchedule,
 } from '../../../main/lambda/handlers/utils/movie-schedule-service';
 import { todayInTheatre } from '../../../main/lambda/handlers/utils/movie-lifecycle';
@@ -156,6 +157,30 @@ describe('movie schedule service', () => {
         expect(ddbMock.commandCalls(TransactWriteCommand)).toHaveLength(0);
     });
 
+    it('projects only registry screenings, ignoring legacy movie showtimes', async () => {
+        const date = nextScheduledDate();
+        const day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][
+            new Date(`${date}T00:00:00.000Z`).getUTCDay()
+        ];
+
+        const showtime = await createManualShowtime(movie.tmdbId, {
+            date,
+            screen: '5',
+            time: '22:00',
+        });
+
+        const movieWithLegacyShowtimes = {
+            ...movie,
+            showtimes: { [day]: [{ screen: '1', time: '11:30' }] },
+        };
+
+        const result = await getMovieShowtimesForMovies([movieWithLegacyShowtimes], date);
+
+        expect(result.get(movie.tmdbId)).toEqual({
+            [day]: [{ showtimeId: showtime.showtimeId, date, screen: '5', time: '22:00' }],
+        });
+    });
+
     it('refuses to cancel a screening while seat locks are active', async () => {
         const date = new Date(`${today}T00:00:00.000Z`);
         date.setUTCDate(date.getUTCDate() + 10);
@@ -190,9 +215,10 @@ describe('movie schedule service', () => {
         });
 
         const puts =
-            ddbMock.commandCalls(TransactWriteCommand)[0].args[0].input.TransactItems?.flatMap(
-                (action) => (action.Put ? [action.Put.Item] : []),
-            ) ?? [];
+            ddbMock
+                .commandCalls(TransactWriteCommand)[0]
+                .args[0].input.TransactItems?.flatMap((action) => (action.Put ? [action.Put.Item] : [])) ??
+            [];
 
         const localStartAsUtc = Date.UTC(
             Number(date.slice(0, 4)),

@@ -12,6 +12,7 @@ import {
     resolvePricing,
     validateCheckout as validateCheckoutService,
 } from '../../../main/lambda/handlers/Shared/pricing-service';
+import { todayInTheatre } from '../../../main/lambda/handlers/utils/movie-lifecycle';
 
 process.env.TABLE_NAME = 'test-movies-table';
 process.env.OFFERS_TABLE_NAME = 'test-offers-table';
@@ -157,6 +158,51 @@ function responseBody(result: APIGatewayProxyResultV2): Record<string, unknown> 
     return JSON.parse(result.body as string) as Record<string, unknown>;
 }
 
+function addRegistryShowtime(day: string, time: string): void {
+    const date = new Date(`${todayInTheatre()}T00:00:00.000Z`);
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    for (let offset = 1; offset <= 8; offset += 1) {
+        date.setUTCDate(date.getUTCDate() + 1);
+        const dateString = date.toISOString().slice(0, 10);
+
+        if (days[date.getUTCDay()] !== day) continue;
+
+        const showtimeId = `123456_${dateString}_${time.replace(':', '')}`;
+        registry.set(`SHOWTIME#${showtimeId}`, {
+            registryKey: `SHOWTIME#${showtimeId}`,
+            recordType: 'SHOWTIME',
+            showtimeId,
+            movieId: movie.tmdbId,
+            date: dateString,
+            day,
+            screen: '1',
+            time,
+            status: 'ACTIVE',
+            source: 'GENERATED',
+            GSI1PK: `DATE#${dateString}`,
+        });
+
+        return;
+    }
+
+    throw new Error(`Could not find a future ${day} in the schedule window.`);
+}
+
+function mockMovieAndRegistryQueries(items: unknown[] = [movie]): void {
+    ddbMock.on(QueryCommand).callsFake((input) => {
+        if (input.TableName === 'test-showtime-registry') {
+            const dateKey = input.ExpressionAttributeValues?.[':dateKey'];
+
+            return {
+                Items: [...registry.values()].filter((record) => record.GSI1PK === dateKey),
+            };
+        }
+
+        return { Items: items };
+    });
+}
+
 describe('Special offers and pricing handlers', () => {
     beforeEach(() => {
         ddbMock.reset();
@@ -256,7 +302,8 @@ describe('Special offers and pricing handlers', () => {
     });
 
     it('selects off-peak rates for a weekday show before 17:00', async () => {
-        ddbMock.on(QueryCommand).resolves({ Items: [movie] });
+        addRegistryShowtime('Monday', '13:00');
+        mockMovieAndRegistryQueries();
         ddbMock.on(GetCommand).resolves({ Item: offPeakPricing });
 
         const result = await getTicketPricing(
@@ -277,7 +324,8 @@ describe('Special offers and pricing handlers', () => {
     });
 
     it('accepts a numeric movie ID in pricing selection', async () => {
-        ddbMock.on(QueryCommand).resolves({ Items: [movie] });
+        addRegistryShowtime('Monday', '13:00');
+        mockMovieAndRegistryQueries();
         ddbMock.on(GetCommand).resolves({ Item: offPeakPricing });
 
         const result = await resolvePricing({
@@ -293,13 +341,8 @@ describe('Special offers and pricing handlers', () => {
     });
 
     it('resolves pricing for a screened movie showtime', async () => {
-        ddbMock.on(QueryCommand).resolves({
-            Items: [
-                {
-                    ...movie,
-                },
-            ],
-        });
+        addRegistryShowtime('Monday', '13:00');
+        mockMovieAndRegistryQueries();
 
         ddbMock.on(GetCommand).resolves({ Item: offPeakPricing });
 
@@ -320,13 +363,9 @@ describe('Special offers and pricing handlers', () => {
     });
 
     it('uses the single Crazy Tuesday tier for Tuesday movie showings at any time', async () => {
-        ddbMock.on(QueryCommand).resolves({
-            Items: [
-                {
-                    ...movie,
-                },
-            ],
-        });
+        addRegistryShowtime('Tuesday', '12:15');
+        addRegistryShowtime('Tuesday', '21:00');
+        mockMovieAndRegistryQueries();
 
         ddbMock.on(GetCommand).resolves({ Item: crazyTuesdayPricing });
 
@@ -596,7 +635,8 @@ describe('Special offers and pricing handlers', () => {
     });
 
     it('rejects checkout totals that exceed safe integer arithmetic', async () => {
-        ddbMock.on(QueryCommand).resolves({ Items: [movie] });
+        addRegistryShowtime('Monday', '11:00');
+        mockMovieAndRegistryQueries();
         ddbMock.on(GetCommand).resolves({
             Item: {
                 ...offPeakPricing,
@@ -620,7 +660,8 @@ describe('Special offers and pricing handlers', () => {
         ).rejects.toMatchObject({ statusCode: 400 });
 
         ddbMock.reset();
-        ddbMock.on(QueryCommand).resolves({ Items: [movie] });
+        addRegistryShowtime('Monday', '11:00');
+        mockMovieAndRegistryQueries();
         ddbMock.on(GetCommand).resolves({
             Item: {
                 ...offPeakPricing,
@@ -683,7 +724,8 @@ describe('Special offers and pricing handlers', () => {
     });
 
     it('rejects an invalid pricing record and an unknown ticket tier', async () => {
-        ddbMock.on(QueryCommand).resolves({ Items: [movie] });
+        addRegistryShowtime('Monday', '13:00');
+        mockMovieAndRegistryQueries();
         ddbMock.on(GetCommand).resolves({ Item: { ...offPeakPricing, currency: 'USD' } });
         await expect(
             resolvePricing({
@@ -693,7 +735,8 @@ describe('Special offers and pricing handlers', () => {
         ).rejects.toThrow('missing or invalid');
 
         ddbMock.reset();
-        ddbMock.on(QueryCommand).resolves({ Items: [movie] });
+        addRegistryShowtime('Monday', '13:00');
+        mockMovieAndRegistryQueries();
         ddbMock.on(GetCommand).resolves({ Item: offPeakPricing });
         await expect(
             validateCheckoutService({
@@ -813,7 +856,12 @@ describe('Special offers and pricing handlers', () => {
             .resolves({ Items: [{ ...secondOfferForSameMovie, displayLabel: '' }] });
 
         await expect(resolveFilmSelections()).rejects.toThrow('invalid offer record');
-        expect(ddbMock.commandCalls(QueryCommand)).toHaveLength(2);
+        expect(
+            ddbMock
+                .commandCalls(QueryCommand)
+                .filter((call) => call.args[0].input.TableName === 'test-movies-table'),
+        ).toHaveLength(2);
+
         expect(ddbMock.commandCalls(ScanCommand)).toHaveLength(2);
     });
 

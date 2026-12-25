@@ -21,7 +21,7 @@ on:
                     - showtimes-only
                     - pricing-only
             dry_run:
-                description: 'Dry run (preview showtimes without writing)'
+                description: 'Skip showtime registry and pricing writes'
                 required: true
                 default: false
                 type: boolean
@@ -57,16 +57,9 @@ jobs:
                   role-to-assume: arn:aws:iam::334624057595:role/github-actions-deploy-role
                   role-session-name: github-actions-seed
 
-            - name: Update movie showtimes
-              if: inputs.action == 'all' || inputs.action == 'showtimes-only'
-              env:
-                  MOVIE_TABLE_NAME: blockbuster-theatre-${{ inputs.target_env }}-movie-catalogue
-              run: |
-                  APPLY_FLAG="--apply"
-                  if [ "${{ inputs.dry_run }}" = "true" ]; then
-                    APPLY_FLAG=""
-                  fi
-                  npx ts-node scripts/update-movie-showtimes.ts $APPLY_FLAG
+            - name: Update showtimes registry
+              if: (inputs.action == 'all' || inputs.action == 'showtimes-only') && inputs.dry_run == false
+              run: node .github/scripts/update-showtime-registry.mjs --env="${{ inputs.target_env }}" --apply
 
             - name: Seed ticket pricing packages
               if: (inputs.action == 'all' || inputs.action == 'pricing-only') && inputs.dry_run == false

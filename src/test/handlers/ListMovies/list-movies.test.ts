@@ -199,7 +199,7 @@ describe('List movies Lambda handler', () => {
             score: movieRecord.score,
         });
 
-        expect(Object.keys(movies[0].showtimes as object).length).toBeGreaterThan(0);
+        expect(movies[0].showtimes).toEqual({});
         expect(
             ddbMock.commandCalls(QueryCommand).map((call) => call.args[0].input.ExclusiveStartKey),
         ).toEqual([undefined, key1, key2]);

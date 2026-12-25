@@ -55,7 +55,7 @@ jobs:
                   fi
                   node .github/scripts/recreate-cloud-db.mjs --env="$TARGET_ENV" $CLEAR_FLAG
 
-            - name: Update movie showtimes
+            - name: Update showtimes registry
               env:
                   TARGET_ENV: ${{ inputs.environment }}
-              run: node .github/scripts/update-movie-showtimes.mjs --env="$TARGET_ENV" --apply
+              run: node .github/scripts/update-showtime-registry.mjs --env="$TARGET_ENV" --apply

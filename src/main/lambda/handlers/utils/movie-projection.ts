@@ -3,18 +3,13 @@ import type {
     MovieDetail,
     MovieRecord,
     MovieSummary,
+    MovieShowtimes,
     TmdbCrewMember,
     TmdbMovieResponse,
 } from '../../../../lib/interfaces';
-import { generateShowtimes } from './showtime-schedule';
 import { TMDB_MOVIE_METADATA_OVERRIDES } from './movie-metadata-overrides';
-import {
-    hasUpcomingTemplateScreenings,
-    movieLifecycleStatus,
-    movieStartDate,
-    todayInTheatre,
-} from './movie-lifecycle';
-import { getMovieShowtimes } from './movie-schedule-service';
+import { movieLifecycleStatus, movieStartDate, todayInTheatre } from './movie-lifecycle';
+import { getMovieShowtimes, getMovieShowtimesForMovies } from './movie-schedule-service';
 
 function slugify(text: string): string {
     return text
@@ -45,9 +40,8 @@ export function originalTmdbImageUrl(url: string): string {
  * @param movie Stored movie record.
  * @returns Movie summary with a date-only release date.
  */
-export async function projectMovieSummary(movie: MovieRecord): Promise<MovieSummary> {
-    const showtimes = generateShowtimes(movie.tmdbId, movie.releaseDate, movie.score);
-    const lifecycleStatus = movieLifecycleStatus(movie, hasUpcomingTemplateScreenings(movie, showtimes));
+function projectSummaryWithShowtimes(movie: MovieRecord, showtimes: MovieShowtimes): MovieSummary {
+    const lifecycleStatus = movieLifecycleStatus(movie, Object.keys(showtimes).length > 0);
 
     return {
         slug: movie.slug,
@@ -74,6 +68,18 @@ export async function projectMovieSummary(movie: MovieRecord): Promise<MovieSumm
         score: movie.score,
         showtimes,
     };
+}
+
+export async function projectMovieSummary(movie: MovieRecord, date?: string): Promise<MovieSummary> {
+    return projectSummaryWithShowtimes(movie, await getMovieShowtimes(movie, date));
+}
+
+export async function projectMovieSummaries(movies: MovieRecord[], date?: string): Promise<MovieSummary[]> {
+    const showtimesByMovie = await getMovieShowtimesForMovies(movies, date);
+
+    return movies.map((movie) =>
+        projectSummaryWithShowtimes(movie, showtimesByMovie.get(movie.tmdbId) ?? {}),
+    );
 }
 
 /**

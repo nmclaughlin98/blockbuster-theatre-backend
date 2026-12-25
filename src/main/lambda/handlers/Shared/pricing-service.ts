@@ -7,12 +7,8 @@ import {
 } from '@aws-sdk/lib-dynamodb';
 import { createDynamoDBClient } from './dynamodb-client';
 import { addShowtimeIds, listShowtimesForDate } from '../utils/showtime-ids';
-import {
-    hasUpcomingTemplateScreenings,
-    isMovieScheduleDateAllowed,
-    movieLifecycleStatus,
-} from '../utils/movie-lifecycle';
-import { generateShowtimes } from '../utils/showtime-schedule';
+import { isMovieScheduleDateAllowed, movieLifecycleStatus } from '../utils/movie-lifecycle';
+import { getMovieShowtimes, getMovieShowtimesForMovies } from '../utils/movie-schedule-service';
 import type {
     MovieRecord,
     OfferRecord,
@@ -298,16 +294,13 @@ async function validateScheduledTime(
     showtime: ShowtimeSelection,
     date?: string,
 ): Promise<ShowtimeSelection> {
-    const schedule =
-        offer?.overrideShowtimes ?? generateShowtimes(movie.tmdbId, movie.releaseDate, movie.score);
-
-    const matches = schedule?.[showtime.day]?.filter(
+    const offerMatches = offer?.overrideShowtimes?.[showtime.day]?.filter(
         (entry) =>
             entry.time === showtime.time &&
             (showtime.screen === undefined || entry.screen === showtime.screen),
     );
 
-    if (offer?.overrideShowtimes !== undefined && !matches?.length) {
+    if (offer?.overrideShowtimes !== undefined && !offerMatches?.length) {
         throw new PricingServiceError(400, 'The selected showtime is not available.');
     }
 
@@ -341,6 +334,17 @@ async function validateScheduledTime(
             screen: showtime.screen ?? matchingRecord.screen,
         };
     }
+
+    if (offerMatches?.length) {
+        return { ...showtime, screen: showtime.screen ?? offerMatches[0].screen };
+    }
+
+    const movieShowtimes = await getMovieShowtimes(movie);
+    const matches = movieShowtimes[showtime.day]?.filter(
+        (entry) =>
+            entry.time === showtime.time &&
+            (showtime.screen === undefined || entry.screen === showtime.screen),
+    );
 
     if (!matches?.length) {
         throw new PricingServiceError(400, 'The selected showtime is not available.');
@@ -539,21 +543,21 @@ export async function listFilmSelections(date?: string): Promise<FilmSelection[]
 
             if (!item.visible) continue;
 
-            const lifecycleStatus = movieLifecycleStatus(
-                item,
-                hasUpcomingTemplateScreenings(
-                    item,
-                    generateShowtimes(item.tmdbId, item.releaseDate, item.score),
-                ),
-            );
-
-            if (lifecycleStatus === 'Now Showing' || lifecycleStatus === 'Coming Soon (Pre-Sales Open)') {
-                movies.push(item);
-            }
+            movies.push(item);
         }
 
         movieStartKey = result.LastEvaluatedKey;
     } while (movieStartKey);
+
+    const showtimesByMovie = await getMovieShowtimesForMovies(movies);
+    const bookableMovies = movies.filter((movie) => {
+        const lifecycleStatus = movieLifecycleStatus(
+            movie,
+            Object.keys(showtimesByMovie.get(movie.tmdbId) ?? {}).length > 0,
+        );
+
+        return lifecycleStatus === 'Now Showing' || lifecycleStatus === 'Coming Soon (Pre-Sales Open)';
+    });
 
     const offers: OfferRecord[] = [];
     let offerStartKey: DdbKey | undefined;
@@ -576,7 +580,7 @@ export async function listFilmSelections(date?: string): Promise<FilmSelection[]
         offerStartKey = result.LastEvaluatedKey;
     } while (offerStartKey);
 
-    const selections: FilmSelection[] = movies.map((movie) => ({
+    const selections: FilmSelection[] = bookableMovies.map((movie) => ({
         type: 'movie',
         id: movie.tmdbId,
         movieId: Number(movie.tmdbId),

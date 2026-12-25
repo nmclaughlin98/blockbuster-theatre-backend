@@ -1,8 +1,8 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { DynamoDBDocumentClient, QueryCommand, type NativeAttributeValue } from '@aws-sdk/lib-dynamodb';
 import { createDynamoDBClient } from '../Shared/dynamodb-client';
-import { json, log, mapWithConcurrency } from '../utils/common';
-import { projectMovieSummary } from '../utils/movie-projection';
+import { json, log } from '../utils/common';
+import { projectMovieSummaries } from '../utils/movie-projection';
 import { isMovieRecord } from '../utils/movie-validation';
 import { ShowtimeIdError } from '../utils/showtime-ids';
 
@@ -153,13 +153,15 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
             ? Buffer.from(JSON.stringify(result.LastEvaluatedKey)).toString('base64url')
             : null;
 
-        const movies = await mapWithConcurrency(result.Items ?? [], 5, async (item) => {
+        const movieRecords = (result.Items ?? []).map((item) => {
             if (!isMovieRecord(item)) {
                 throw new Error('DynamoDB returned an invalid movie record.');
             }
 
-            return projectMovieSummary(item, event.queryStringParameters?.date);
+            return item;
         });
+
+        const movies = await projectMovieSummaries(movieRecords, event.queryStringParameters?.date);
 
         return json(200, { movies, nextToken });
     } catch (error: unknown) {
@@ -176,4 +178,4 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
     }
 };
 
-type MovieQueries = typeof movieQueries;
+type MovieQueries = (typeof movieQueries)[FeaturedMovieKind];

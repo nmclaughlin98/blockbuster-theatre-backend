@@ -3,7 +3,7 @@ import { DynamoDBDocumentClient, QueryCommand, type NativeAttributeValue } from 
 import { createDynamoDBClient } from '../Shared/dynamodb-client';
 import { json, jsonResponseByteLength, log } from '../utils/common';
 import type { MovieSummary } from '../../../../lib/interfaces';
-import { projectMovieSummary } from '../utils/movie-projection';
+import { projectMovieSummaries } from '../utils/movie-projection';
 import { isMovieRecord } from '../utils/movie-validation';
 import { ShowtimeIdError } from '../utils/showtime-ids';
 
@@ -139,18 +139,18 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
             );
 
             const visibleItems = (result.Items ?? []).filter((item) => item.visible !== false);
-            const pageMovies = await Promise.all(
-                visibleItems.map(async (item) => {
-                    // Legacy records without visible remain public; preserve the summary's boolean shape.
-                    const normalized = item.visible === undefined ? { ...item, visible: true } : item;
+            const pageRecords = visibleItems.map((item) => {
+                // Legacy records without visible remain public; preserve the summary's boolean shape.
+                const normalized = item.visible === undefined ? { ...item, visible: true } : item;
 
-                    if (!isMovieRecord(normalized)) {
-                        throw new Error('DynamoDB returned an invalid movie record.');
-                    }
+                if (!isMovieRecord(normalized)) {
+                    throw new Error('DynamoDB returned an invalid movie record.');
+                }
 
-                    return projectMovieSummary(normalized);
-                }),
-            );
+                return normalized;
+            });
+
+            const pageMovies = await projectMovieSummaries(pageRecords);
 
             const nextToken = encodeNextToken(result.LastEvaluatedKey);
             const combined = [...movies, ...pageMovies];

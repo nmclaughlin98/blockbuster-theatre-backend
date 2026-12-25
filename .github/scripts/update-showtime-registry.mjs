@@ -47,7 +47,7 @@ async function main() {
 
     const { maintainRollingSchedule } = await loadScheduleService();
 
-    console.log(`Maintaining rolling showtime registry for ${env}...`);
+    console.log(`Reconciling showtime registry for ${env}...`);
     const summary = await maintainRollingSchedule({ cleanPast: true });
 
     console.log(

@@ -3,7 +3,7 @@ import { DynamoDBDocumentClient, GetCommand, QueryCommand } from '@aws-sdk/lib-d
 import { createDynamoDBClient } from '../Shared/dynamodb-client';
 import type { MovieCollectionRecord, MovieRecord } from '../../../../lib/interfaces';
 import { json, log, mapWithConcurrency } from '../utils/common';
-import { projectMovieSummary } from '../utils/movie-projection';
+import { projectMovieSummaries } from '../utils/movie-projection';
 import { isMovieRecord } from '../utils/movie-validation';
 import { normalizeMovieCollectionRecord } from '../utils/collection-validation';
 import { ShowtimeIdError } from '../utils/showtime-ids';
@@ -85,10 +85,8 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
         }
 
         const movies = await mapWithConcurrency(collection.movieIds, 5, getMovie);
-        const movieSummaries = await mapWithConcurrency(
+        const movieSummaries = await projectMovieSummaries(
             movies.filter((movie): movie is MovieRecord => movie !== undefined),
-            5,
-            (movie) => projectMovieSummary(movie),
         );
 
         return json(200, {
