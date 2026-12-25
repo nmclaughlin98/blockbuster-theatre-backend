@@ -13,7 +13,7 @@ function escapeHtml(value) {
     });
 }
 
-function requestIndex(spec) {
+function requestNavigation(spec) {
     const groups = new Map();
     const requestTypeOrder = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'];
     const collator = new Intl.Collator('en', { sensitivity: 'base' });
@@ -24,7 +24,7 @@ function requestIndex(spec) {
             const entries = groups.get(requestType) ?? [];
 
             entries.push({
-                description: operation.description || operation.summary || operation.operationId,
+                summary: operation.summary || operation.description || operation.operationId,
                 method: requestType,
                 operationId: operation.operationId,
                 path,
@@ -43,23 +43,132 @@ function requestIndex(spec) {
         .map(([requestType, entries]) => {
             entries.sort(
                 (left, right) =>
-                    collator.compare(left.description, right.description) ||
-                    left.description.localeCompare(right.description) ||
+                    collator.compare(left.summary, right.summary) ||
+                    left.summary.localeCompare(right.summary) ||
                     left.path.localeCompare(right.path),
             );
 
             const items = entries
                 .map(
-                    ({ description, method, operationId, path }) =>
-                        `<li><button type="button" data-operation-id="${escapeHtml(operationId)}"><span>${escapeHtml(description)}</span><code>${method} ${escapeHtml(path)}</code></button></li>`,
+                    ({ summary, method, operationId }) =>
+                        `<li><a href="#/${method.toLowerCase()}/${escapeHtml(operationId)}"><span class="api-request-label">${escapeHtml(summary)}</span><span class="api-request-method" data-method="${method}">${method}</span></a></li>`,
                 )
                 .join('');
 
-            return `<section><h2>${escapeHtml(requestType)}</h2><ul data-request-type="${escapeHtml(requestType)}">${items}</ul></section>`;
+            return `<section aria-label="${escapeHtml(requestType)} requests"><h2>${escapeHtml(requestType)}</h2><ul>${items}</ul></section>`;
         })
         .join('');
 
-    return `<details id="request-index" open><summary>Browse API requests by type</summary><div class="request-index-groups">${sections}</div></details><style>#request-index{font:14px/1.5 system-ui,sans-serif;margin:1rem auto;max-width:1200px;padding:0 1rem}#request-index>summary{cursor:pointer;font-size:1.2rem;font-weight:700}#request-index .request-index-groups{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:1rem}#request-index section{min-width:0}#request-index h2{border-bottom:1px solid #ccc;font-size:1rem;margin:0;padding:.35rem 0}#request-index ul{list-style:none;margin:0;padding:0}#request-index li+li{border-top:1px solid #eee}#request-index button{background:transparent;border:0;color:inherit;cursor:pointer;display:flex;flex-direction:column;padding:.5rem;text-align:left;width:100%}#request-index button:hover{text-decoration:underline}#request-index code{color:#555;font-size:.8rem;margin-top:.2rem}</style><script>document.addEventListener('click',event=>{const button=event.target.closest('#request-index [data-operation-id]');if(!button)return;const id=button.dataset.operationId;const target=Array.from(document.querySelectorAll('#redoc a[href]')).find(link=>link.getAttribute('href')?.endsWith('/'+id));if(target)target.click()})</script>`;
+    return `<nav id="api-request-nav" aria-label="API requests">${sections}</nav>`;
+}
+
+function requestNavigationEnhancement() {
+    return `<style>
+        #redoc ul[data-component-name="Menu/Menu"] > div.menu-item-type-group {
+            display: none !important;
+        }
+
+        #redoc main [data-section-id="/get"],
+        #redoc main [data-section-id="/post"],
+        #redoc main [data-section-id="/put"],
+        #redoc main [data-section-id="/patch"],
+        #redoc main [data-section-id="/delete"],
+        #redoc main [data-section-id="/options"],
+        #redoc main [data-section-id="/head"] {
+            display: none !important;
+        }
+
+        #redoc #api-request-nav {
+            font: 14px/1.4 system-ui, sans-serif;
+            overflow: auto;
+            padding: 0 .5rem;
+        }
+
+        #redoc #api-request-nav h2 {
+            border-bottom: 1px solid #ccc;
+            font-size: 1rem;
+            margin: .5rem 0 0;
+            padding: .35rem 0;
+        }
+
+        #redoc #api-request-nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        #redoc #api-request-nav li + li {
+            border-top: 1px solid #eee;
+        }
+
+        #redoc #api-request-nav a {
+            color: inherit;
+            align-items: flex-start;
+            display: flex;
+            gap: .5rem;
+            justify-content: space-between;
+            padding: .45rem .7rem;
+            text-decoration: none;
+        }
+
+        #redoc #api-request-nav a:hover {
+            text-decoration: underline;
+        }
+
+        #redoc #api-request-nav .api-request-label {
+            min-width: 0;
+        }
+
+        #redoc #api-request-nav .api-request-method {
+            flex: 0 0 auto;
+            font-size: .75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        #redoc #api-request-nav [data-method="GET"] {
+            color: #35bd8a;
+        }
+
+        #redoc #api-request-nav [data-method="POST"] {
+            color: #82aaff;
+        }
+
+        #redoc #api-request-nav [data-method="PUT"],
+        #redoc #api-request-nav [data-method="PATCH"] {
+            color: #f0bf4c;
+        }
+
+        #redoc #api-request-nav [data-method="DELETE"] {
+            color: #f07178;
+        }
+    </style>
+    <script>
+        (() => {
+            const template = document.querySelector('#api-request-nav-template');
+            const install = () => {
+                const menu = document.querySelector('#redoc ul[data-component-name="Menu/Menu"]');
+
+                if (!menu || !template || menu.querySelector(':scope > #api-request-nav')) return;
+
+                menu.append(template.content.firstElementChild.cloneNode(true));
+            };
+            const start = () => {
+                const root = document.querySelector('#redoc');
+
+                if (!root) return;
+
+                new MutationObserver(install).observe(root, { childList: true, subtree: true });
+                install();
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', start, { once: true });
+            } else {
+                start();
+            }
+        })();
+    </script>`;
 }
 
 for (const environment of ['prod', 'dev']) {
@@ -95,7 +204,12 @@ for (const environment of ['prod', 'dev']) {
 
     if (!bodyTag.test(html)) throw new Error('Generated API reference has no body element.');
 
-    html = html.replace(bodyTag, (body) => `${body}${requestIndex(spec)}`);
+    html = html.replace(
+        bodyTag,
+        (body) =>
+            `${body}<template id="api-request-nav-template">${requestNavigation(spec)}</template>${requestNavigationEnhancement()}`,
+    );
+
     writeFileSync(join(output, 'index.html'), html);
     const proxyBytes = Buffer.byteLength(JSON.stringify({ statusCode: 200, headers: {}, body: html }));
 
