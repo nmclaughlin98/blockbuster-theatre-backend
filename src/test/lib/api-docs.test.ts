@@ -16,6 +16,33 @@ describe('API reference', () => {
         expect(html.body).not.toMatch(/<link\b[^>]*\brel=["']modulepreload["']/i);
         expect(Buffer.byteLength(JSON.stringify(html))).toBeLessThan(5_500_000);
 
+        const requestGroups = [...html.body.matchAll(/<ul data-request-type="([^"]+)">([\s\S]*?)<\/ul>/g)];
+        const spec = createSpec('prod');
+        const collator = new Intl.Collator('en', { sensitivity: 'base' });
+
+        expect(requestGroups.map(([, requestType]) => requestType)).toEqual(['GET', 'POST', 'PATCH', 'DELETE']);
+
+        for (const [requestType, content] of requestGroups) {
+            const listedOperationIds = [
+                ...content.matchAll(/<button type="button" data-operation-id="([^"]+)"/g),
+            ].map(([, operationId]) => operationId);
+
+            const expectedOperationIds = Object.values(spec.paths)
+                .flatMap((methods) =>
+                    Object.entries(methods)
+                        .filter(([method]) => method.toUpperCase() === requestType)
+                        .map(([, operation]) => operation),
+                )
+                .sort(
+                    (left, right) =>
+                        collator.compare(left.description, right.description) ||
+                        left.description.localeCompare(right.description),
+                )
+                .map((operation) => operation.operationId);
+
+            expect(listedOperationIds).toEqual(expectedOperationIds);
+        }
+
         const download = await handler({ rawPath: '/api-docs/openapi.json' });
         expect(download.statusCode).toBe(200);
         expect(download.headers['content-disposition']).toContain('attachment');
