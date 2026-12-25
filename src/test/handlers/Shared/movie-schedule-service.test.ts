@@ -14,7 +14,10 @@ import {
     maintainRollingSchedule,
 } from '../../../main/lambda/handlers/utils/movie-schedule-service';
 import { todayInTheatre } from '../../../main/lambda/handlers/utils/movie-lifecycle';
-import { generateShowtimes } from '../../../main/lambda/handlers/utils/showtime-schedule';
+import {
+    generateShowtimes,
+    randomScreenForShowtime,
+} from '../../../main/lambda/handlers/utils/showtime-schedule';
 import type { MovieRecord } from '../../../lib/interfaces';
 
 process.env.TABLE_NAME = 'test-movies';
@@ -109,10 +112,24 @@ describe('movie schedule service', () => {
         ddbMock.on(UpdateCommand).resolves({});
     });
 
+    it('generates only supported cinema screens', () => {
+        const screens = Array.from({ length: 1_000 }, (_, index) =>
+            randomScreenForShowtime(`movie-${index}`),
+        );
+
+        expect(screens.every((screen) => ['1', '2', '3', '4', '5', '6', '7', '8'].includes(screen))).toBe(
+            true,
+        );
+    });
+
     it('maintains at most four non-overlapping showings and keeps their IDs stable', async () => {
         const date = nextScheduledDate();
         const first = await maintainRollingSchedule({ dates: [date] });
         const firstDay = first.recordsByDate.get(date) ?? [];
+
+        expect(
+            firstDay.every((record) => ['1', '2', '3', '4', '5', '6', '7', '8'].includes(String(record.screen))),
+        ).toBe(true);
 
         expect(firstDay.length).toBeLessThanOrEqual(4);
         expect(firstDay.every((record) => record.source === 'GENERATED' && record.status === 'ACTIVE')).toBe(
@@ -165,7 +182,7 @@ describe('movie schedule service', () => {
 
         const showtime = await createManualShowtime(movie.tmdbId, {
             date,
-            screen: '5',
+            screen: '8',
             time: '22:00',
         });
 
@@ -177,7 +194,7 @@ describe('movie schedule service', () => {
         const result = await getMovieShowtimesForMovies([movieWithLegacyShowtimes], date);
 
         expect(result.get(movie.tmdbId)).toEqual({
-            [day]: [{ showtimeId: showtime.showtimeId, date, screen: '5', time: '22:00' }],
+            [day]: [{ showtimeId: showtime.showtimeId, date, screen: '8', time: '22:00' }],
         });
     });
 

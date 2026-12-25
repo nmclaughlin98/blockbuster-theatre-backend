@@ -17,7 +17,7 @@ const POSSIBLE_TIMES = [
     '21:45',
 ] as const;
 
-const SCREENS = ['1', '2', '3', '4', '5', '6', '7', '8', ] as const;
+const SCREENS = ['1', '2', '3', '4', '5', '6', '7', '8'] as const;
 export const MAX_SCREENINGS_PER_MOVIE_PER_DAY = 4;
 export const TURNAROUND_BUFFER_MINUTES = 45;
 export const SCHEDULE_EXTENSION_DAYS = 5;

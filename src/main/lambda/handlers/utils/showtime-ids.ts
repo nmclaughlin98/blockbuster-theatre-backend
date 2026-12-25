@@ -150,7 +150,7 @@ function isRegistryRecord(value: unknown): value is RegistryRecord {
         typeof value.day === 'string' &&
         DAYS.includes(value.day as (typeof DAYS)[number]) &&
         typeof value.screen === 'string' &&
-        /^[1-5]$/.test(value.screen) &&
+        /^[1-8]$/.test(value.screen) &&
         typeof value.time === 'string' &&
         /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value.time) &&
         (value.source === undefined ||
@@ -197,7 +197,7 @@ export async function createShowtimeId(
 
     if (
         !/^\d+$/.test(movieId) ||
-        !['1', '2', '3', '4', '5'].includes(showtime.screen) ||
+        !/^[1-8]$/.test(showtime.screen) ||
         !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(showtime.time)
     ) {
         throw new ShowtimeIdError(400, 'Movie or screening details are invalid.');

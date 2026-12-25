@@ -640,8 +640,8 @@ function parseScreening(
         throw new MovieScheduleError(400, 'date must use YYYY-MM-DD format.');
     }
 
-    if ((!partial || screen !== undefined) && (typeof screen !== 'string' || !/^[1-5]$/.test(screen))) {
-        throw new MovieScheduleError(400, 'screen must be from 1 to 5.');
+    if ((!partial || screen !== undefined) && (typeof screen !== 'string' || !/^[1-8]$/.test(screen))) {
+        throw new MovieScheduleError(400, 'screen must be from 1 to 8.');
     }
 
     if ((!partial || time !== undefined) && (typeof time !== 'string' || !TIME_PATTERN.test(time))) {
